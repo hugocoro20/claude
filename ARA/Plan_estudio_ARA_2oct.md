@@ -29,6 +29,14 @@ Un compañero de curso sí se presentó a la convocatoria de junio y luego fue a
 - **Trama MAC CE→PE:** en el ejercicio 4 pedían dibujar la trama MAC que pasaría de un CE a un PE con su etiquetado correspondiente. Comprobado contra `ARA-OCR.pdf` pág. 136 ("PWE3 Ethernet para MPLS, RFC 4448"): es exactamente el apartado que explica cómo puede llegar la trama al PE (**bruta** o **etiquetada**, con etiqueta **delimitadora** o **no delimitadora** de abonado) y qué debe hacer el PE en cada caso (eliminar la etiqueta, no tocarla, insertarla o insertar otra). Detalle abajo en la Semana 3.
 - **Encapsulado 802.1Q / 802.1ad / 802.1ah:** pregunta teórica sobre qué le pasa a una trama 802.3 o a una trama ya etiquetada 802.1Q/802.1ad al entrar en un puente 802.1Q, 802.1ad o 802.1ah. Comprobado contra `ARA-OCR.pdf` — es una pregunta real y respondible con contenido de tres sitios distintos de los apuntes: puentes 802.1Q (pág. 7 — la que estás mirando ahora mismo), apilado 802.1ad/QinQ (pág. 128) y encapsulado MAC-in-MAC 802.1ah/PBB (pág. 144). Respuesta desarrollada abajo en la Semana 3.
 
+### Audio de un compañero (23/9/2026, convocatoria extraordinaria/reciente — transcrito y contrastado el 25/9)
+
+Un compañero (el mismo, ya presentado a 1ª y 2ª convocatoria de este curso) contó por audio lo que cayó en una convocatoria muy reciente (probablemente la extraordinaria de septiembre, justo antes de la tuya). Cuatro puntos, los cuatro coherentes con lo de arriba — **refuerzan, no contradicen, las pistas de junio**:
+1. **Conformado de tráfico MEF (CIR/CBS/EIR/EBS):** volvió a caer, "casi calcado" (cambian los datos numéricos, no el planteamiento). Van ya dos convocatorias seguidas con este ejercicio → prioridad alta, y ya tienes el método fijado arriba (con las unidades corregidas).
+2. **IPv6:** un ejercicio "calcado" del de `exaara2526-1c` P3 (SLAAC). Confirma, otra vez, que ese diagrama es el más rentable de dominar.
+3. **802.1Q/802.1ad/802.1ah:** la misma pregunta de la matriz completa (qué hace cada tipo de puente con cada tipo de trama de entrada, "ir uno a uno"). Tu compañero la tiene resuelta a mano (ver `WhatsApp Image 2026-09-23 at 16.41.32.jpeg`, ya cotejada contra el libro) — literalmente una chuleta lista para memorizar.
+4. **VPN:** un ejercicio donde el enunciado forzaba VPWS por alguna restricción oculta (no recordaba el detalle exacto de sedes/requisitos). No hay detalle suficiente para reconstruirlo, pero refuerza que debes dominar bien el criterio "¿por qué este enunciado exige VPWS y no VPLS/L3VPN?" como parte del triaje inicial de cualquier problema de VPN.
+
 ---
 
 ## Semana 1 (18-24 ago) — BGP
@@ -107,7 +115,7 @@ Un compañero de curso sí se presentó a la convocatoria de junio y luego fue a
   - A partir de ahí se transmite a `CIR + EIR`, y el cubo amarillo se llena a tasa `Rbin − CIR − EIR` → tiempo de llenado amarillo = `EBS / (Rbin − CIR − EIR)`.
   - A partir de la suma de ambos tiempos (verde + amarillo) empieza el **desbordamiento (rojo)**: el resto del fichero, si lo hay, se transmite a `CIR + EIR` pero se descarta lo que sobra, hasta agotar el fichero.
   - Con esos tiempos se calcula el tráfico cursado en verde (`T_verde×CIR + CBS`), en ámbar (`T_amarillo×EIR + EBS`) y el tráfico perdido (el resto del fichero).
-- Practica exactamente el ejemplo resuelto de `ARA-OCR.pdf` pág. 163 (fichero de 400·10⁵ octetos, enlace 200 Mb/s, CIR 100 Mb/s, EIR 60 Mb/s, CBS 640 kb, EBS 80 kb) hasta que te salgan los números de memoria del método, no solo del resultado.
+- Practica exactamente el ejemplo resuelto de `ARA-OCR.pdf` pág. 163 (fichero de 400·10⁶ octetos, enlace 200 Mb/s, CIR 100 Mb/s, EIR 60 Mb/s, **CBS 640 Mb, EBS 80 Mb** — ojo, unidades corregidas el 25/9: eran Mb, no kb, y el fichero es 10⁶ no 10⁵) hasta que te salgan los números de memoria del método, no solo del resultado.
 
 **Preguntas cortas típicas (2-3 h):**
 - **OAM Ethernet**: 802.3ah (link, punto a punto, lento subtipo 3) vs Y.1731/802.1ag (servicio, extremo a extremo, CFM). → `ex201606` P3, `ex201912` P1.
