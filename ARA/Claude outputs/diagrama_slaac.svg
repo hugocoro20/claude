@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1130" font-family="Arial, Helvetica, sans-serif">
+  <rect x="0" y="0" width="900" height="1130" fill="#FFFFFF" />
+
+  <!-- title -->
+  <text x="20" y="28" font-size="19" font-weight="700" fill="#16212C">IPv6 — Secuencia completa: arranque &#8594; env&#237;o del paquete</text>
+  <text x="20" y="46" font-size="12" fill="#57697C" font-family="Consolas, 'Courier New', monospace">Doble DAD &#183; RS/RA &#183; NS/NA &#183; ARA-OCR.pdf p&#225;gs. 82-87</text>
+
+  <!-- legend -->
+  <rect x="20" y="64" width="9" height="9" fill="#5B6B7D" />
+  <text x="35" y="73" font-size="12" fill="#33404D">Acci&#243;n propia de A</text>
+  <rect x="200" y="64" width="9" height="9" fill="#B5750E" />
+  <text x="215" y="73" font-size="12" fill="#33404D">DAD (Src = ::)</text>
+  <rect x="350" y="64" width="9" height="9" fill="#2857C9" />
+  <text x="365" y="73" font-size="12" fill="#33404D">RS / RA</text>
+  <rect x="460" y="64" width="9" height="9" fill="#0F8F78" />
+  <text x="475" y="73" font-size="12" fill="#33404D">NS / NA</text>
+  <rect x="570" y="64" width="9" height="9" fill="#7A4FD1" />
+  <text x="585" y="73" font-size="12" fill="#33404D">Paquete final</text>
+
+  <line x1="20" y1="90" x2="880" y2="90" stroke="#C9D3DE" stroke-width="1" />
+
+  <g transform="translate(0,100)">
+    <defs>
+      <marker id="arrDad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#B5750E" />
+      </marker>
+      <marker id="arrRouter" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#2857C9" />
+      </marker>
+      <marker id="arrNeighbor" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#0F8F78" />
+      </marker>
+      <marker id="arrData" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#7A4FD1" />
+      </marker>
+    </defs>
+
+    <!-- lifelines -->
+    <line x1="150" y1="90" x2="150" y2="955" stroke="#97A6B8" stroke-width="1.2" stroke-dasharray="3 4" />
+    <line x1="700" y1="90" x2="700" y2="955" stroke="#97A6B8" stroke-width="1.2" stroke-dasharray="3 4" />
+
+    <!-- headers -->
+    <rect x="95" y="18" width="110" height="46" rx="4" fill="#FFFFFF" stroke="#97A6B8" stroke-width="1.3" />
+    <text x="150" y="40" text-anchor="middle" font-weight="700" font-size="16" fill="#16212C">A</text>
+    <text x="150" y="57" text-anchor="middle" font-size="11" fill="#57697C" font-family="Consolas, 'Courier New', monospace">equipo</text>
+
+    <rect x="645" y="18" width="110" height="46" rx="4" fill="#FFFFFF" stroke="#97A6B8" stroke-width="1.3" />
+    <text x="700" y="40" text-anchor="middle" font-weight="700" font-size="16" fill="#16212C">R1</text>
+    <text x="700" y="57" text-anchor="middle" font-size="11" fill="#57697C" font-family="Consolas, 'Courier New', monospace">router</text>
+
+    <!-- STEP 1: self action, generate link-local -->
+    <circle cx="150" cy="112" r="12" fill="#FFFFFF" stroke="#5B6B7D" stroke-width="1.6" />
+    <text x="150" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#5B6B7D">1</text>
+    <text x="172" y="108" font-size="13" font-weight="700" fill="#16212C">A se enciende &#8594; genera su direcci&#243;n local al enlace</text>
+    <text x="172" y="124" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">FE80::&#8230;/64 v&#237;a EUI-64 &#183; tentativa</text>
+
+    <!-- STEP 2: DAD link-local, self-loop -->
+    <text x="172" y="160" font-size="13" font-weight="700" fill="#B5750E">DAD &#8212; &#191;alguien tiene ya esta direcci&#243;n?</text>
+    <text x="172" y="177" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">ICMPv6 135 (NS) &#183; Src = :: &#183; Dst = mcast nodo solicitado de A</text>
+    <text x="172" y="193" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">Datos = enlace de A &#183; sin respuesta &#8658; direcci&#243;n v&#225;lida</text>
+    <polyline points="150,213 78,213 78,243 150,243" fill="none" stroke="#B5750E" stroke-width="1.8" marker-end="url(#arrDad)" />
+    <circle cx="150" cy="228" r="12" fill="#FFFFFF" stroke="#B5750E" stroke-width="1.6" />
+    <text x="150" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#B5750E">2</text>
+
+    <!-- STEP 3: RS, A -> R1 -->
+    <text x="172" y="278" font-size="13" font-weight="700" fill="#2857C9">RS &#8212; solicita un router</text>
+    <text x="172" y="295" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">ICMPv6 133 &#183; Src = :: &#183; Dst = FF02::2 (todos los routers)</text>
+    <line x1="150" y1="320" x2="700" y2="320" stroke="#2857C9" stroke-width="1.8" marker-end="url(#arrRouter)" />
+    <circle cx="150" cy="320" r="12" fill="#FFFFFF" stroke="#2857C9" stroke-width="1.6" />
+    <text x="150" y="324" text-anchor="middle" font-size="11" font-weight="700" fill="#2857C9">3</text>
+
+    <!-- STEP 4: RA, R1 -> A -->
+    <text x="172" y="358" font-size="13" font-weight="700" fill="#2857C9">RA &#8212; el router anuncia el prefijo</text>
+    <text x="172" y="375" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">ICMPv6 134 &#183; Src = R1 (link-local) &#183; Dst = FF02::1</text>
+    <text x="172" y="391" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">Datos = prefijo /64 &#183; flag autoconf. &#183; MTU</text>
+    <line x1="700" y1="412" x2="150" y2="412" stroke="#2857C9" stroke-width="1.8" marker-end="url(#arrRouter)" />
+    <circle cx="700" cy="412" r="12" fill="#FFFFFF" stroke="#2857C9" stroke-width="1.6" />
+    <text x="700" y="416" text-anchor="middle" font-size="11" font-weight="700" fill="#2857C9">4</text>
+
+    <!-- STEP 5: self action, form UGA -->
+    <circle cx="150" cy="450" r="12" fill="#FFFFFF" stroke="#5B6B7D" stroke-width="1.6" />
+    <text x="150" y="454" text-anchor="middle" font-size="11" font-weight="700" fill="#5B6B7D">5</text>
+    <text x="172" y="446" font-size="13" font-weight="700" fill="#16212C">A forma su direcci&#243;n global (UGA)</text>
+    <text x="172" y="462" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">UGA = prefijo del RA + EUI-64 de A &#183; tentativa</text>
+
+    <!-- STEP 6: DAD UGA, self-loop -->
+    <text x="172" y="498" font-size="13" font-weight="700" fill="#B5750E">DAD &#8212; &#191;alguien tiene ya esta UGA?</text>
+    <text x="172" y="515" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">ICMPv6 135 (NS) &#183; Src = :: &#183; Dst = mcast nodo solicitado de A(UGA)</text>
+    <text x="172" y="531" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">Datos = enlace de A &#183; sin respuesta &#8658; UGA v&#225;lida y preferida</text>
+    <polyline points="150,551 78,551 78,581 150,581" fill="none" stroke="#B5750E" stroke-width="1.8" marker-end="url(#arrDad)" />
+    <circle cx="150" cy="566" r="12" fill="#FFFFFF" stroke="#B5750E" stroke-width="1.6" />
+    <text x="150" y="570" text-anchor="middle" font-size="11" font-weight="700" fill="#B5750E">6</text>
+
+    <!-- STEP 7: NS asking R1's MAC, A -> R1 -->
+    <text x="172" y="616" font-size="13" font-weight="700" fill="#0F8F78">NS &#8212; pregunta la MAC de R1 (hace falta para salir)</text>
+    <text x="172" y="633" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">ICMPv6 135 &#183; Src = A (UGA) &#183; Dst = mcast nodo solicitado de R1</text>
+    <text x="172" y="649" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">Datos = enlace de A &#183; Pregunta = &#191;enlace de R1?</text>
+    <line x1="150" y1="670" x2="700" y2="670" stroke="#0F8F78" stroke-width="1.8" marker-end="url(#arrNeighbor)" />
+    <circle cx="150" cy="670" r="12" fill="#FFFFFF" stroke="#0F8F78" stroke-width="1.6" />
+    <text x="150" y="674" text-anchor="middle" font-size="11" font-weight="700" fill="#0F8F78">7</text>
+
+    <!-- STEP 8: NA reply, R1 -> A -->
+    <text x="172" y="708" font-size="13" font-weight="700" fill="#0F8F78">NA &#8212; R1 responde con su direcci&#243;n de enlace</text>
+    <text x="172" y="725" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">ICMPv6 136 &#183; Src = R1 &#183; Dst = A</text>
+    <text x="172" y="741" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">Datos = enlace de R1 &#183; Flags R=1 (router), S=1 (solicitada)</text>
+    <line x1="700" y1="762" x2="150" y2="762" stroke="#0F8F78" stroke-width="1.8" marker-end="url(#arrNeighbor)" />
+    <circle cx="700" cy="762" r="12" fill="#FFFFFF" stroke="#0F8F78" stroke-width="1.6" />
+    <text x="700" y="766" text-anchor="middle" font-size="11" font-weight="700" fill="#0F8F78">8</text>
+
+    <!-- STEP 9: data packet, A -> R1 -->
+    <text x="172" y="800" font-size="13" font-weight="700" fill="#7A4FD1">Env&#237;o del paquete de datos (p. ej. UDP)</text>
+    <text x="172" y="817" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">MAC origen = A &#183; MAC destino = R1</text>
+    <text x="172" y="833" font-size="11.5" fill="#57697C" font-family="Consolas, 'Courier New', monospace">IP origen = A (UGA) &#183; IP destino = host remoto</text>
+    <line x1="150" y1="855" x2="700" y2="855" stroke="#7A4FD1" stroke-width="2.4" marker-end="url(#arrData)" />
+    <circle cx="150" cy="855" r="13" fill="#FFFFFF" stroke="#7A4FD1" stroke-width="2" />
+    <text x="150" y="859" text-anchor="middle" font-size="11" font-weight="700" fill="#7A4FD1">9</text>
+
+    <!-- continues past R1 -->
+    <line x1="705" y1="875" x2="850" y2="875" stroke="#7A4FD1" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrData)" />
+    <text x="778" y="895" text-anchor="middle" font-size="11" fill="#57697C" font-family="Consolas, 'Courier New', monospace">R1 reenv&#237;a hacia el destino</text>
+  </g>
+
+  <line x1="20" y1="1078" x2="880" y2="1078" stroke="#C9D3DE" stroke-width="1" />
+  <text x="20" y="1094" font-size="11.5" fill="#57697C">A arranca sin direcci&#243;n, valida su link-local con DAD, descubre el prefijo con RS/RA, forma y valida su UGA (otro DAD),</text>
+  <text x="20" y="1109" font-size="11.5" fill="#57697C">resuelve la MAC de R1 con NS/NA y solo entonces env&#237;a el paquete.</text>
+</svg>

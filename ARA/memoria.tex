@@ -1,0 +1,1492 @@
+\documentclass[a4paper,11pt]{article} % CAMBIO: Bajado a 11pt para letra más fina
+
+% --- PAQUETES DE IDIOMA Y CODIFICACIÓN ---
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+
+% --- TIPOGRAFÍA MÁS ELEGANTE (Palatino) ---
+\usepackage{mathpazo} % CAMBIO: Fuente mucho más profesional y menos tosca
+\linespread{1.05}     % Ajuste de interlineado para Palatino
+
+% --- PAQUETES MATEMÁTICOS ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% --- PAQUETES DE DISEÑO Y GEOMETRÍA ---
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\usepackage{parskip}   % Espacio entre párrafos sin sangría
+\usepackage{float}     % Para posicionamiento estricto [H]
+\usepackage{graphicx}  % Para imágenes
+\usepackage{setspace}  % Para interlineado en la portada
+
+% --- PAQUETES DE LISTAS ---
+\usepackage{enumitem}
+\setlist{leftmargin=*} 
+
+% --- PAQUETES DE TABLAS Y COLOR ---
+\usepackage{booktabs}  
+\usepackage{array}
+\usepackage{tabularx}  
+\usepackage{xcolor}    
+\usepackage{colortbl}  
+\usepackage{soul}      
+
+% --- PAQUETES DE CÓDIGO ---
+\usepackage{listings}
+
+% --- CONFIGURACIÓN DE CÓDIGO CISCO ---
+\lstdefinelanguage{Cisco}{
+	keywords={interface, ip, address, router, bgp, network, neighbor, mask, remote-as, no, shutdown, synchronization, auto-summary, log-neighbor-changes, update-source, next-hop-self, disable-connected-check, ipv6, rip, enable, redistribute, static},
+	keywordstyle=\color{blue}\bfseries,
+	identifierstyle=\color{black},
+	sensitive=false,
+	comment=[l]{!},
+	commentstyle=\color{gray}\ttfamily,
+	stringstyle=\color{red}\ttfamily,
+	morestring=[b]',
+	morestring=[b]"
+}
+
+\lstset{
+	language=Cisco,
+	backgroundcolor=\color{gray!10},
+	basicstyle=\footnotesize\ttfamily, % CAMBIO: Letra de código un poco más pequeña
+	frame=single,
+	breaklines=true,       
+	postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+	captionpos=b,
+	showstringspaces=false,
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	xleftmargin=2pt,
+	xrightmargin=2pt
+}
+
+% --- COMANDOS PERSONALIZADOS ---
+\newcommand{\rutacolor}[2]{%
+	\setulcolor{#1}\ul{#2}%
+}
+
+\newcommand{\fondo}[2]{%
+	\colorbox{#1!40}{\textbf{#2}}%
+}
+
+\begin{document}
+	
+	% =========================================================================
+	% PORTADA ESTILO MINIMALISTA / ELEGANTE
+	% =========================================================================
+\begin{titlepage}
+	\centering
+	\vspace*{0.5cm}
+	
+	% Cabecera
+	{\scshape\large Universidad de Sevilla \par}
+	\vspace{0.2cm}
+	{\scshape\small Escuela Técnica Superior de Ingeniería  \par}
+	
+	\vspace{1cm}
+	
+	% Titulación y Asignatura
+	{\small Grado en Ingeniería en Tecnologías de la Telecomunicación \par}
+	\vspace{0.2cm}
+	{\bfseries Arquitectura de Redes Avanzada (ARA) \par}
+	
+	\vspace{4cm} % Espacio antes del título
+	
+	% Título Principal
+	\rule{\linewidth}{0.3mm} \\[0.5cm]
+	{\huge \bfseries Memoria de Prácticas \par}
+	\vspace{0.3cm}
+	\rule{\linewidth}{0.3mm}
+	
+	% Empuja todo lo siguiente al final de la página
+	\vfill
+	
+	% Autor y Curso (Ahora abajo del todo)
+	\begin{minipage}{0.5\textwidth}
+		\begin{flushleft} 
+			\emph{Autor:}\\
+			\textbf{Hugo Corona Laserna}
+		\end{flushleft}
+	\end{minipage}%
+	\begin{minipage}{0.5\textwidth}
+		\begin{flushright} 
+			\emph{Curso Académico:} \\
+			2025 -- 2026
+		\end{flushright}
+	\end{minipage}
+	
+	\vspace{1cm} % Margen inferior
+	
+\end{titlepage}
+	
+	% =========================================================================
+	% ÍNDICE
+	% =========================================================================
+	\newpage
+	\tableofcontents
+	\newpage
+	
+	% =========================================================================
+	% SCENARIO 2.1
+	% =========================================================================
+	\section*{Scenario 2.1}
+	\addcontentsline{toc}{section}{Scenario 2.1}
+	
+	\textbf{Startup configuration for R2 (only sections starting with router or interface)}
+	
+	\begin{lstlisting}[caption=Configuración R2]
+		interface FastEthernet0/0
+		ip address 150.214.4.1 255.255.255.0
+		interface FastEthernet0/1
+		ip address 193.147.160.2 255.255.255.0
+		router bgp 200
+		no synchronization
+		bgp log-neighbor-changes
+		network 150.214.4.0 mask 255.255.255.0
+		neighbor 193.147.160.1 remote-as 100
+		no auto-summary
+	\end{lstlisting}
+	
+	\textbf{Routing tables and BGP tables. Write down the BGP router identifier, the AS number and the number of BGP AS\_PATH entries for both routers.}
+	
+	\subsubsection*{R1:}
+	\textbf{Tabla de reenvío:}
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|l|l|}
+			\hline
+			\textbf{IP/Máscara} & \textbf{Sig. salto} & \textbf{Interfaz} \\ \hline
+			193.147.162.0/24 & Directa & FastEthernet0/0 \\ \hline
+			193.147.160.0/24 & Directa & FastEthernet0/1 \\ \hline
+			150.214.4.0/24   & 193.147.160.2 & FastEthernet0/1 \\ \hline
+		\end{tabular}
+	\end{table}
+	
+	\textbf{Tabla BGP:}
+	\begin{table}[H]
+		\centering
+		\resizebox{\textwidth}{!}{
+			\begin{tabular}{|l|l|c|c|c|l|}
+				\hline
+				\textbf{IP/Máscara} & \textbf{Sig. salto} & \textbf{Métrica} & \textbf{LocPref} & \textbf{Weight} & \textbf{Path} \\ \hline
+				150.214.4.0/24 & 193.147.160.2 & 0 & & 0 & 200 i \\ \hline
+				193.147.162.0/24 & 0.0.0.0 & 0 & & 32768 & i \\ \hline
+			\end{tabular}
+		}
+	\end{table}
+	
+	El BGP router identifier es 193.147.162.1, el AS number 100 y el número de AS Paths es 2, los cuales usan 104 bytes de memoria.
+	
+	\subsubsection*{R2:}
+	\textbf{Tabla de reenvío:}
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|l|l|}
+			\hline
+			\textbf{IP/Máscara} & \textbf{Sig. salto} & \textbf{Interfaz} \\ \hline
+			150.214.4.0/24 & directa & FastEthernet0/0 \\ \hline
+			193.147.160.0/24 & directa & FastEthernet0/1 \\ \hline
+			193.147.162.0/24 & 193.147.160.1 & FastEthernet0/1 \\ \hline
+		\end{tabular}
+	\end{table}
+	
+	\textbf{Tabla BGP:}
+	\begin{table}[H]
+		\centering
+		\resizebox{\textwidth}{!}{
+			\begin{tabular}{|l|l|c|c|c|l|}
+				\hline
+				\textbf{IP/Máscara} & \textbf{Sig. salto} & \textbf{Métrica} & \textbf{LocPref} & \textbf{Weight} & \textbf{Path} \\ \hline
+				150.214.4.0/24 & 0.0.0.0 & 0 & & 32768 & i \\ \hline
+				193.147.162.0/24 & 193.147.160.1 & 0 & & 0 & 100 i \\ \hline
+			\end{tabular}
+		}
+	\end{table}
+	
+	El BGP router identifier es 193.147.160.2, el AS number 200 y el número de AS Paths es 2, los cuales usan 104 bytes de memoria.
+	
+	\vspace{0.5cm}
+	
+	\textbf{BGP neighbor information for both routers. Include only the neighbour identification and the BGP mesage-type statistics}
+	
+	\textbf{R1:} BGP neighbor is 193.147.160.2, remote AS 200, external link.
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{lcc}
+			\toprule
+			\textbf{Tipo} & \textbf{Enviados} & \textbf{Recibidos} \\ \midrule
+			Opens & 1 & 1 \\
+			Notifications & 0 & 0 \\
+			Updates & 1 & 1 \\
+			Keepalives & 42 & 42 \\
+			Route Refresh & 0 & 0 \\
+			Total & 44 & 44 \\ \bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\textbf{R2:} BGP neighbor is 193.147.160.1, remote AS 100, external link.
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{lcc}
+			\toprule
+			\textbf{Tipo} & \textbf{Enviados} & \textbf{Recibidos} \\ \midrule
+			Opens & 1 & 1 \\
+			Notifications & 0 & 0 \\
+			Updates & 1 & 1 \\
+			Keepalives & 45 & 45 \\
+			Route Refresh & 0 & 0 \\
+			Total & 47 & 47 \\ \bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\vspace{0.5cm}
+	
+	\textbf{A sequence diagram with the BGP messages. Show the IP addresses and TCP ports in the diagram. Explain when do the NOTIFICATION and UPDATE messages happen.}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\textwidth]{C:/Users/hugoc/Downloads/diagramasec.png}
+		\caption{Diagrama de secuencia}
+	\end{figure}
+	
+	Los mensajes UPDATE se envían cuando hay un cambio en la información de las tablas BGP y se necesita comunicárselo a los vecinos, esto pasa al principio cuando se establece la conexión, que ambos routers se envían la información, cuando se desactiva la interfaz 0/0 de R1, lo que supone un cambio en su tabla BGP y cuando se vuelve a reestablecer la conexión.
+	
+	Los mensajes NOTIFICATION se envían para informar de errores o liberar la conexión, en este caso, al desactivar ambas interfaces de R1 se expira el temporizador HoldTimer y se envía dicho mensaje para informar del error y finalizar la conexión, volviéndose a comenzar con los mensajes OPEN.
+	
+	\newpage
+	
+	% =========================================================================
+	% SCENARIO 2.2
+	% =========================================================================
+	\section*{Scenario 2.2}
+	\addcontentsline{toc}{section}{Scenario 2.2}
+	
+	\textbf{R3 and R4 startup configurations}
+	
+	\begin{lstlisting}[caption=Config R3]
+		interface FastEthernet0/0
+		ip address 30.0.30.1 255.255.255.0
+		interface FastEthernet0/1
+		ip address 123.0.0.3 255.255.0.0
+		interface FastEthernet1/0
+		ip address 135.0.0.3 255.255.0.0
+		interface FastEthernet1/1
+		ip address 134.0.0.3 255.255.0.0
+		router bgp 30
+		network 30.0.30.0 mask 255.255.255.0
+		neighbor 123.0.0.2 remote-as 20
+		neighbor 134.0.0.4 remote-as 40
+		neighbor 135.0.0.5 remote-as 50
+	\end{lstlisting}
+	
+	\begin{lstlisting}[caption=Config R4]
+		interface FastEthernet0/0
+		ip address 40.0.40.1 255.255.255.0
+		interface FastEthernet0/1
+		ip address 124.0.0.4 255.255.0.0
+		interface FastEthernet1/0
+		ip address 146.0.0.4 255.255.0.0
+		interface FastEthernet1/1
+		ip address 134.0.0.4 255.255.0.0
+		router bgp 40
+		network 40.0.40.0 mask 255.255.255.0
+		neighbor 124.0.0.2 remote-as 20
+		neighbor 134.0.0.3 remote-as 30
+		neighbor 146.0.0.6 remote-as 60
+	\end{lstlisting}
+	
+	\textbf{Find the path vectors between R2 and R3 and between R3 and R4 once the topology is stable. Extract this information from the proper BGP messages. Write down only the prefixes and main attributes.
+	}
+	
+	\subsubsection*{Entre R2 y R3:}
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{llcl}
+			\toprule
+			AS PATH & NEXT HOP & NLRI & ORIGIN \\ \midrule
+			20 & 123.0.0.2 & 20.0.20.0/24 & IGP \\
+			20 40 & 123.0.0.2 & 40.0.40.0/24 & IGP \\
+			20 40 60 & 123.0.0.2 & 60.0.60.0/24 & IGP \\
+			20 10 & 123.0.0.2 & 100.0.10.0/24 & IGP \\
+			20 30 & 123.0.0.2 & 30.0.30.0/24 & IGP \\
+			20 30 50 & 123.0.0.2 & 50.0.50.0/24 & IGP \\ \bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\subsubsection*{Entre R3 y R2:}
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{llcl}
+			\toprule
+			AS PATH & NEXT HOP & NLRI & ORIGIN \\ \midrule
+			30 & 123.0.0.3 & 30.0.30.0/24 & IGP \\
+			30 40 & 123.0.0.3 & 40.0.40.0/24 & IGP \\
+			30 50 & 123.0.0.3 & 50.0.50.0/24 & IGP \\
+			30 40 60 & 123.0.0.3 & 60.0.60.0/24 & IGP \\
+			30 20 & 123.0.0.3 & 20.0.20.0/24 & IGP \\
+			30 20 10 & 123.0.0.3 & 100.0.10.0/24 & IGP \\ \bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\subsubsection*{Entre R3 y R4:}
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{llcl}
+			\toprule
+			AS PATH & NEXT HOP & NLRI & ORIGIN \\ \midrule
+			30 & 134.0.0.3 & 30.0.30.0/24 & IGP \\
+			30 40 & 134.0.0.3 & 40.0.40.0/24 & IGP \\
+			30 50 & 134.0.0.3 & 50.0.50.0/24 & IGP \\
+			30 40 60 & 134.0.0.3 & 60.0.60.0/24 & IGP \\
+			30 20 & 134.0.0.3 & 20.0.20.0/24 & IGP \\
+			30 20 10 & 134.0.0.3 & 100.0.10.0/24 & IGP \\ \bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\subsubsection*{Entre R4 y R3:}
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{llcl}
+			\toprule
+			AS PATH & NEXT HOP & NLRI & ORIGIN \\ \midrule
+			40 & 134.0.0.4 & 40.0.40.0/24 & IGP \\
+			40 60 & 134.0.0.4 & 60.0.60.0/24 & IGP \\
+			40 20 & 134.0.0.4 & 20.0.20.0/24 & IGP \\
+			40 20 10 & 134.0.0.4 & 100.0.10.0/24 & IGP \\
+			40 30 & 134.0.0.4 & 30.0.30.0/24 & IGP \\
+			40 30 50 & 134.0.0.4 & 50.0.50.0/24 & IGP \\ \bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\textbf{Explain what happened when R2 interface was shutted down.}
+	
+	Cuando desactivamos la interfaz de R2 y los router se dan cuenta (expira el Hold Timer) deben actualizar sus tablas y rutas, ya que la ruta entre R2 y R4 ya no está disponible y ahora tendrían que atravesar R3.
+	Una vez tienen las nuevas rutas se las comunican a sus vecinos a través de mensajes UPDATE.
+	En conclusión, la red se mantendría, pero habría paquetes que tendrían que dar un salto más para llegar a su destino.
+	
+	\vspace{0.5cm}
+	
+	\textbf{From PC6, use the trace command to find out the route to every other PC. Plot the resulting routes in a network diagram. Do NOT copy the command’s output. Repeat when the R2 interface is down.
+	}
+	
+	A continuación se detallan las rutas obtenidas, codificadas por colores según el diagrama de red adjunto:
+	
+	\begin{itemize}
+		\item \textbf{PC6 $\to$ PC1:} \fondo{yellow}{PC6 $\to$ R6 $\to$ R4 $\to$ R2 $\to$ R1 $\to$ PC1}
+		\item \textbf{PC6 $\to$ PC2:} \fondo{cyan}{PC6 $\to$ R6 $\to$ R4 $\to$ R2 $\to$ PC2}
+		\item \textbf{PC6 $\to$ PC3:} \fondo{green}{PC6 $\to$ R6 $\to$ R4 $\to$ R3 $\to$ PC3}
+		\item \textbf{PC6 $\to$ PC4:} \fondo{red}{PC6 $\to$ R6 $\to$ R4 $\to$ PC4}
+		\item \textbf{PC6 $\to$ PC5:} \fondo{magenta}{PC6 $\to$ R6 $\to$ R4 $\to$ R3 $\to$ R5 $\to$ PC5}
+	\end{itemize}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.85\textwidth]{C:/Users/hugoc/Downloads/1.png} 
+		\caption{Diagrama de rutas desde PC6}
+	\end{figure}
+	
+	\textbf{Repeat when the R2 interface is down.}
+	
+	Al desactivar la interfaz de R2, las rutas hacia PC1 y PC2 (originalmente amarilla y cian) se ven obligadas a desviarse por el AS 30 (R3), convergiendo con el camino verde en el primer salto:
+	
+	\begin{itemize}
+		\item \textbf{PC6 $\to$ PC1:} \fondo{yellow}{PC6 $\to$ R6 $\to$ R4 $\to$ R2 $\to$ R1 $\to$ PC1}
+		\item \textbf{PC6 $\to$ PC2:} \fondo{cyan}{PC6 $\to$ R6 $\to$ R4 $\to$ R2 $\to$ PC2}
+		\item \textbf{PC6 $\to$ PC3:} \fondo{green}{PC6 $\to$ R6 $\to$ R4 $\to$ R3 $\to$ PC3}
+		\item \textbf{PC6 $\to$ PC4:} \fondo{red}{PC6 $\to$ R6 $\to$ R4 $\to$ PC4}
+		\item \textbf{PC6 $\to$ PC5:} \fondo{magenta}{PC6 $\to$ R6 $\to$ R4 $\to$ R3 $\to$ R5 $\to$ PC5}
+	\end{itemize}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.85\textwidth]{C:/Users/hugoc/Downloads/2.png}
+		\caption{Diagrama de rutas desde PC6 (Interfaz R2 desactivada)}
+	\end{figure}
+	
+	\newpage
+	
+	% =========================================================================
+	% SCENARIO 2.3
+	% =========================================================================
+	\section*{Scenario 2.3}
+	\addcontentsline{toc}{section}{Scenario 2.3}
+	
+	\textbf{Annotated network diagram containing interfaces, IP addresses and masks, ASs and ASNs.}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1\textwidth]{C:/Users/hugoc/Downloads/red.png}
+	\end{figure}
+	
+	\begin{itemize}
+		\item \textbf{Show the routing protocols running at each router (only the names)} \\
+		Todos los routers ejecutan tanto BGP como OSPF.
+		
+		\item \textbf{Identify the number of BGP sessions. How many of them are iBGP sessions?} \\
+		Encontramos 13 sesiones BGP, de las cuales, 6 son iBGP.
+		
+		\textbf{Sesiones iBGP:}
+		\begin{itemize}
+			\item R1 - R2 (AS 3333)
+			\item R3 - R4 (AS 100)
+			\item R5 - R9 (AS 300)
+			\item R6 - R7 (AS 200)
+			\item R6 - R8 (AS 200)
+			\item R7 - R8 (AS 200)
+		\end{itemize}
+		
+		\textbf{Sesiones eBGP:}
+		\begin{itemize}
+			\item R1 (AS 3333) - R8 (AS 200)
+			\item R2 (AS 3333) - R3 (AS 100)
+			\item R3 (AS 100) - R8 (AS 200)
+			\item R4 (AS 100) - R5 (AS 300)
+			\item R4 (AS 100) - R6 (AS 200)
+			\item R5 (AS 300) - R6 (AS 200)
+			\item R9 (AS 300) - R10 (AS 4444)
+		\end{itemize}
+		
+		\item \textbf{Find several types of neighbor lines in the BGP stanzas. Describe the function of each type and explain what would happen in our scenario if you removed the corresponding line.}
+		
+		\begin{description}
+			\item[\texttt{neighbor [IP] remote-as [ASN]}] \hfill \\
+			Define la dirección IP del router vecino y el AS al que pertenece mediante el ASN. Determina si la sesión será iBGP o eBGP. \\
+			\textit{Si se elimina:} La sesión BGP se cerraría, ya que se perdería la conectividad de las rutas debido a que el router dejara de enviar y recibir actualizaciones de ruta con ese vecino.
+			
+			\item[\texttt{neighbor [IP] update-source Loopback0}] \hfill \\
+			Establece que el router use la dirección IP Loopback para establecer las sesiones BGP, lo que supone ventajas ya que la sesión permanecerá activa, aunque se caigan las distintas interfaces del router. \\
+			\textit{Si se elimina:} La sesión BGP no se establecerá, ya que los routers vecinos están configurados para recibir conexiones desde la dirección de Loopback y al no coincidir la rechazarían, para que funcionara habría que modificar la configuración de todos los routers para que usen alguna de las interfaces físicas.
+			
+			\item[\texttt{neighbor [IP] next-hop-self}] \hfill \\
+			Le dice al router que se anuncie a sí mismo como el "siguiente salto" para las rutas aprendidas de redes externas, es decir, mediante eBGP. \\
+			\textit{Si se elimina:} Se producirán problemas de alcanzabilidad, ya que Los routers internos recibirán las rutas, pero el siguiente salto seguirá siendo la IP del router externo y el tráfico se descartará porque los routers internos no sabrán cómo enviar los paquetes a esa IP externa desconocida.
+			
+			\item[\texttt{neighbor [IP] disable-connected-check}] \hfill \\
+			Desactiva la comprobación de seguridad que exige que los vecinos eBGP se encuentren en una red directamente conectada. Esta sentencia es imprescindible cuando se establecen sesiones eBGP entre interfaces Loopback. \\
+			\textit{Si se elimina:} la sesión BGP no se establecerá, debido a que el router verificará que la IP del vecino no pertenece a ninguna subred conectada a sus interfaces y bloqueará el intento de conexión.
+		\end{description}
+		
+		\item \textbf{Ping every R8 address (do not forget the loopback interface) from R1, R2, R3, R7 and PC2. Find which ones are not reachable and explain why. Don't get satisfied with the obvious ''there is no route'' answer. Find out how to make them reachable.}
+		
+		\begin{table}[H]
+			\centering
+			\resizebox{\textwidth}{!}{%
+				\begin{tabular}{|l|c|c|c|c|c|}
+					\hline
+					\textbf{Origen} & \textbf{Lo0} & \textbf{Fa0/0 (a R7)} & \textbf{Fa0/1 (Ext R1)} & \textbf{Fa1/0 (Ext R3)} & \textbf{Fa2/0 (PC2)} \\ 
+					& \textit{128.98.8.8} & \textit{20.0.1.2} & \textit{133.20.0.2} & \textit{20.10.0.2} & \textit{20.0.2.1} \\ \hline
+					\textbf{R1 (AS 3333)} & \textcolor{red}{\textbf{NO}} & \textcolor{green}{\textbf{SÍ}} & \textcolor{green}{\textbf{SÍ}} & \textcolor{red}{\textbf{NO}} & \textcolor{green}{\textbf{SÍ}} \\ \hline
+					\textbf{R2 (AS 3333)} & \textcolor{red}{\textbf{NO}} & \textcolor{green}{\textbf{SÍ}} & \textcolor{red}{\textbf{NO}} & \textcolor{red}{\textbf{NO}} & \textcolor{green}{\textbf{SÍ}} \\ \hline
+					\textbf{R3 (AS 100)}  & \textcolor{red}{\textbf{NO}} & \textcolor{green}{\textbf{SÍ}} & \textcolor{red}{\textbf{NO}} & \textcolor{green}{\textbf{SÍ}} & \textcolor{green}{\textbf{SÍ}} \\ \hline
+					\textbf{R7 (AS 200)}  & \textcolor{green}{\textbf{SÍ}} & \textcolor{green}{\textbf{SÍ}} & \textcolor{red}{\textbf{NO}} & \textcolor{red}{\textbf{NO}} & \textcolor{green}{\textbf{SÍ}} \\ \hline
+					\textbf{PC2}          & \textcolor{green}{\textbf{SÍ}} & \textcolor{green}{\textbf{SÍ}} & \textcolor{green}{\textbf{SÍ}} & \textcolor{green}{\textbf{SÍ}} & \textcolor{green}{\textbf{SÍ}} \\ \hline
+				\end{tabular}
+			}
+			\caption{Resultados de Ping a las interfaces de R8}
+		\end{table}
+		
+		\textbf{Explicación de los resultados:}
+		
+		\begin{itemize}
+			\item \textbf{Loopback (128.98.8.8):} Inaccesible desde los sistemas externos (R1, R2, R3). El motivo es que falta el comando \texttt{network} en la configuración BGP de R8, por lo que este prefijo no se anuncia fuera del AS 200.
+			
+			\item \textbf{Enlace interno a R7 (20.0.1.2):} Funciona para todos. R7 llega por ser su vecino directo. Los routers externos (R1, R3, etc.) llegan porque esta subred interna sí ha sido anunciada globalmente en BGP.
+			
+			\item \textbf{Enlace externo a R1 (133.20.0.2):} Solo accesible por R1 (conectado) y la red local (PC2). Es una red de tránsito eBGP que R8 no anuncia al resto del mundo, comportamiento estándar para evitar tablas de rutas innecesariamente grandes.
+			
+			\item \textbf{Enlace externo a R3 (20.10.0.2):} 
+			\begin{itemize}
+				\item \textbf{R3 (AS 100) llega:} Porque es el vecino directamente conectado en este enlace eBGP.
+				\item \textbf{R1 (AS 3333) no llega:} R8 no está redistribuyendo ni anunciando esta red de interconexión hacia el AS 3333.
+				\item \textbf{R7 (AS 200) no llega:} Aunque R7 pertenece al mismo AS que R8, no alcanza esta interfaz. Esto ocurre porque la subred del enlace externo no se ha incluido en el protocolo OSPF del AS 200, por lo que R7 no tiene una ruta en su tabla para llegar a este segmento de borde.
+			\end{itemize}
+			
+			\item \textbf{Enlace a PC2 (20.0.2.1):} Accesible globalmente, confirmando que la red se propaga correctamente.
+		\end{itemize}
+		
+		\item \textbf{Print the BGP table for R5. Pay attention to the several routes to the same destination that may exist and identify the chosen one.}
+		
+		\begin{table}[H]
+			\centering
+			% Quitamos \resizebox para que no deforme la letra
+			\begin{tabular}{llcccl}
+				\toprule
+				\textbf{Network} & \textbf{Next Hop} & \textbf{Metric} & \textbf{LocPrf} & \textbf{Weight} & \textbf{Path} \\ \midrule
+				
+				% Red 10.0.0.0
+				10.0.0.0/24 & 30.20.0.2 & 0 & & 0 & 200 100 i \\
+				& \textbf{30.10.0.2} & \textbf{0} & & \textbf{0} & \textbf{100 i} \\ \midrule
+				
+				% Red 20.0.0.0
+				20.0.0.0/24 & 30.10.0.2 & 0 & & 0 & 100 200 i \\
+				& \textbf{30.20.0.2} & \textbf{0} & & \textbf{0} & \textbf{200 i} \\ \midrule
+				
+				% Red 20.0.1.0
+				20.0.1.0/24 & 30.10.0.2 & 0 & & 0 & 100 200 i \\
+				& \textbf{30.20.0.2} & \textbf{2} & & \textbf{0} & \textbf{200 i} \\ \midrule
+				
+				% Red 20.0.2.0
+				20.0.2.0/24 & 30.10.0.2 & 3 & & 0 & 100 200 i \\
+				& \textbf{30.20.0.2} & \textbf{0} & & \textbf{0} & \textbf{200 i} \\ \midrule
+				
+				% Red 130.0.0.0
+				130.0.0.0/24 & 192.168.9.9 & 0 & 100 & 0 & i \\
+				& \textbf{0.0.0.0} & \textbf{0} & & \textbf{32768} & \textbf{i} \\ \midrule
+				
+				% Red 133.0.0.0
+				133.0.0.0/24 & 30.20.0.2 & 0 & & 0 & 200 3333 i \\
+				& \textbf{30.10.0.2} & \textbf{0} & & \textbf{0} & \textbf{100 3333 i} \\ \midrule
+				
+				% Red 133.0.1.0
+				133.0.1.0/24 & 30.20.0.2 & 0 & & 0 & 200 3333 i \\
+				& \textbf{30.10.0.2} & \textbf{0} & & \textbf{0} & \textbf{100 3333 i} \\ \midrule
+				
+				% Red 144.0.0.0
+				144.0.0.0/24 & \textbf{192.168.9.9} & \textbf{0} & \textbf{100} & \textbf{0} & \textbf{4444 i} \\ 
+				\bottomrule
+			\end{tabular}
+			\caption{Tabla BGP de R5 (Rutas seleccionadas en negrita)}
+		\end{table}
+		
+		\textbf{Criterio de selección:}
+		\begin{itemize}
+			\item \textbf{Por AS Path (Redes 10.0.0.0 y 20.0.0.0):} R5 elige el camino con menor número de saltos de AS. Prefiere ir directamente a AS 100 (1 salto) que atravesar AS 200 para llegar a AS 100 (2 saltos).
+			
+			\item \textbf{Por Router ID más bajo (Redes 133.0.0.0):} 
+			Ambos caminos tienen la misma longitud de AS Path (2 saltos: \texttt{100 3333} vs \texttt{200 3333}). BGP desempata prefiriendo al router vecino con el \textbf{BGP Router ID más bajo}.
+			\begin{itemize}
+				\item Vecino R4 (AS 100): Router ID \texttt{128.93.4.4}.
+				\item Vecino R6 (AS 200): Router ID \texttt{128.93.6.6}.
+			\end{itemize}
+			Al ser menor el ID de R4, se selecciona la ruta a través de \texttt{30.10.0.2}.
+		\end{itemize}
+		
+		\item \textbf{Draw the ping route from PC3 to PC1.}
+		
+		Al realizar el comando \texttt{trace} desde PC3 hacia PC1, la red establece una ruta específica que atraviesa los sistemas autónomos \textbf{4444}, \textbf{300}, \textbf{100} y \textbf{3333}.
+		
+		La ruta lógica completa es:
+		\[ PC3 \to R10 \to R9 \to R5 \to R4 \to R3 \to R2 \to R1 \to PC1 \]
+		
+		A continuación se adjunta una imagen aclaratoria sobre el diagrama que ilustra gráficamente el camino seguido:
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.9\textwidth]{C:/Users/hugoc/Downloads/IMG_0897.JPG}
+			\caption{Representación gráfica de la ruta de PC3 a PC1}
+		\end{figure}
+		
+		\item \textbf{What would you expect if R2 were shut down? Can you still reach PC1 from PC3? Explain what happens.}
+		
+		Sí, PC1 sigue siendo alcanzable desde PC3. Al apagarse R2, se rompe la ruta preferida por el AS 100. BGP converge y selecciona la ruta alternativa a través del AS 200.
+		
+		Comprobando mediante un \texttt{trace} route, la nueva ruta es más larga, ya que debe atravesar todo el diámetro del AS 200 pasando por el router intermedio R7:
+		
+		\[ PC3 \to R10 \to R9 \to R5 \to \textbf{R6} \to \textbf{R7} \to \textbf{R8} \to R1 \to PC1 \]
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.9\textwidth]{C:/Users/hugoc/Downloads/IMG_0899.JPG}
+			\caption{Nueva ruta tras la caída de R2 (Vía AS 200)}
+		\end{figure}
+		
+		\item \textbf{Shut down R7 too. What would you expect to happen? Check and explain.}
+		
+		Al apagar R7, PC1 sigue siendo alcanzable. El protocolo OSPF ha convergido automáticamente utilizando el enlace directo existente entre \textbf{R6} y \textbf{R8}, evitando el router caído.
+		
+		La ruta definitiva en este escenario es:
+		
+		\[ PC3 \to R10 \to R9 \to R5 \to \textbf{R6} \to \textbf{R8} \to R1 \to PC1 \]
+		
+		A continuación se muestra el diagrama de la ruta final, donde se aprecia claramente el "salto" directo de R6 a R8:
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.9\textwidth]{C:/Users/hugoc/Downloads/IMG_0898.JPG}
+			\caption{Ruta final con R2 y R7 apagados (Enlace directo R6-R8)}
+		\end{figure}
+		
+	\end{itemize}
+	
+	\newpage
+	% =========================================================================
+	% SCENARIO 3.1
+	% =========================================================================
+	\section*{Scenario 3.1}
+	\addcontentsline{toc}{section}{Scenario 3.1}
+	
+	\begin{itemize}
+		\item \textbf{With R1 down, prepare to capture traffic at the bridge-to-R1 interface. Once the capture is ready, start R1, PC1 and PC4. Sketch a message-passing diagram showing the interactions on PC1’s subnetwork starting at PC1’s boot-up time and ending upon the reception of the ECHO-REPLY ICMP packet from PC4. Do not omit any frame. Identify and explain each phase: SLAC, DAD, etc. For every packet show only MAC and IP addresses, as well as the ICMPv6 message type. Do NOT use the numerical addresses in the diagram, but the names. For instance, if A’s address were 2001:db8::1 and 00:00:00:00:00:01 and FF02::1:FF00:0001 write them as IP(A), MAC(A), MCASTNS(A) and so on. Do include a diagram legend mapping names and numerical addresses.}
+		
+		A continuación se presenta la leyenda de correspondencias para interpretar el diagrama de secuencia, basada en los datos extraídos del escenario y la captura de tráfico.
+		
+		% 1. LA LEYENDA (TABLA)
+		\begin{table}[H]
+			\centering
+			\label{tab:leyenda_ipv6}
+			\begin{tabular}{@{}l l l@{}} % Ajuste de columnas
+				\toprule
+				\textbf{Nombre} & \textbf{Valor} & \textbf{Descripción} \\ 
+				\midrule
+				MAC\_PC1 & \texttt{00:50:79:66:68:00} & MAC física de PC1 \\
+				MAC\_R1 & \texttt{ca:01:60:87:00:08} & MAC física de R1 \\
+				LLA\_R1 & \texttt{fe80::c801:60ff:fe87:8} & IP Link-Local de R1 \\
+				GUA\_R1 & \texttt{2001:db8:a1::1} & IP Global de R1 \\
+				GUA\_PC1 & \texttt{2001:db8:a1:0:2050:79ff:fe66:6800} & IP Global de PC1 \\
+				GUA\_PC4 & \texttt{2001:db8:a2:0:2050:79ff:fe66:6803} & IP Global de PC4 \\
+				SNM\_PC1 & \texttt{ff02::1:ff66:6800} & Multicast Nodo Solicitado PC1 \\
+				SNM\_R1 & \texttt{ff02::1:ff87:8} & Multicast Nodo Solicitado R1 \\
+				SNM\_GR1 & \texttt{ff02::1:ff00:1} & Multicast Nodo Solicitado GUA R1 \\
+				MCAST\_N & \texttt{ff02::1} & Multicast Todos los Nodos \\
+				MCAST\_R & \texttt{ff02::2} & Multicast Todos los Routers \\
+				MCAST\_16 & \texttt{ff02::16} & Multicast Reportes MLDv2 \\
+				\bottomrule
+			\end{tabular}
+			\caption{Leyenda de Direcciones y Nombres Simbólicos}
+		\end{table}
+		
+		\vspace{0.5cm}
+		
+		% 2. LA FOTO DEL DIAGRAMA
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.8\textwidth]{C:/Users/hugoc/Downloads/mermaid-diagram-2026-01-03-121914.png}
+			\caption{Diagrama de secuencia de la interacción entre SW1 y R1.}
+			\label{fig:diagrama_secuencia}
+		\end{figure}
+		
+		El intercambio de mensajes se estructura en cuatro fases operativas claras:
+		
+		\begin{itemize}
+			\item \textbf{Fase 1: Inicialización de R1 (Mensajes [1]--[16])} \\
+			Corresponde al arranque del router R1. Se ejecutan los protocolos \textbf{DAD} (para verificar que sus IPs son únicas) y \textbf{MLD} (para unirse a grupos multicast). R1 comienza a enviar sus primeros anuncios (RA) periódicos.
+			
+			\item \textbf{Fase 2: Autoconfiguración SLAAC (Mensajes [17]--[21])} \\
+			PC1 inicia su configuración de red. Envía un \textit{Router Solicitation} (RS) pidiendo información. R1 responde con un \textit{Router Advertisement} (RA) que contiene el prefijo de red, permitiendo a PC1 autoconfigurar su IP Global (GUA).
+			
+			\item \textbf{Fase 3: Tráfico Saliente - Echo Request (Mensaje [22])} \\
+			Con la red configurada, PC1 envía el ping (\textit{Echo Request}) a PC4. La trama se dirige a la MAC de R1 (Gateway) para ser enrutada hacia la subred de destino.
+			
+			\item \textbf{Fase 4: Resolución NDP y Tráfico Entrante (Mensajes [23]--[25])} \\
+			R1 recibe la respuesta desde PC4 (externo al diagrama) pero necesita la MAC de PC1 para entregarla. R1 usa \textbf{NDP} (\textit{Neighbor Solicitation/Advertisement}) para resolver la dirección física de PC1 y finalmente entrega el \textit{Echo Reply}.
+		\end{itemize}
+		
+		\item \textbf{Pay attention to the packets with multicast IPv6 destination addresses. Explain the relationship between these IPv6 addreses and the MAC address in the packet. Does a multicast IPv6 address ever appear in the Source IPv6 Address field of a packet? Explain why.}
+		
+		Existe una relación estandarizada entre una dirección IPv6 de destino multicast y su correspondiente dirección MAC de destino en Ethernet. Esta relación permite que la tarjeta de red filtre el tráfico a nivel de hardware sin interrumpir a la CPU para procesar paquetes que no le interesan.
+		
+		El mapeo se construye siguiendo esta regla (RFC 2464):
+		\begin{itemize}
+			\item \textbf{Prefijo MAC Fijo:} Los primeros 16 bits de la dirección MAC son siempre \texttt{33:33}. Este es el OUI reservado para multicast IPv6.
+			\item \textbf{Sufijo Variable:} Los últimos 32 bits de la dirección IPv6 Multicast se copian directamente a los últimos 32 bits de la dirección MAC.
+		\end{itemize}
+		
+		\textbf{Ejemplo aplicado al escenario:}
+		Si observamos la dirección de \textit{Solicited-Node Multicast} de PC1 (\texttt{SNM\_PC1}):
+		\begin{itemize}
+			\item Dirección IPv6: \texttt{ ff02::1:ff66:6800}
+			\item Últimos 32 bits IPv6: \texttt{ ff:66:68:00}
+			\item Dirección MAC resultante: \texttt{ 33:33:ff:66:68:00}
+		\end{itemize}
+		Cualquier paquete enviado a \texttt{SNM\_PC1} tendrá obligatoriamente esa MAC de destino.
+		
+		\textbf{Respuesta a la pregunta:} No, una dirección multicast nunca puede aparecer en el campo de origen. La arquitectura IPv6 lo prohíbe explícitamente porque rompería la lógica del enrutamiento: si el origen fuera un grupo, la red sería incapaz de determinar una ruta de retorno única hacia el emisor específico, impidiendo cualquier comunicación bidireccional. Además, si se hiciera introduciría un riesgo crítico de colapso en la red, ya que cualquier mensaje de error generado contra ese paquete se enviaría a todo el grupo multicast, provocando que todos los miembros respondieran simultáneamente y se saturara el enlace.
+		
+		\item \textbf{List all the IP addresses of PC1. Show its MAC address too. Explain the relationship between MAC addresses and their respective unicast link-local addresses. Explain where does the IPv6 unicast global address come from.}
+		
+		Analizando la configuración de red de PC1 en el escenario propuesto, podemos identificar tres direcciones fundamentales asociadas a su interfaz. En primer lugar, la dirección física o MAC es \texttt{00:50:79:66:68:00}. A nivel de red IPv6, el equipo cuenta con una dirección de Enlace Local (Link-Local), que es \texttt{fe80::2050:79ff:fe66:6800}, y una dirección Global (GUA), que es \texttt{2001:db8:a1:0:2050:79ff:fe66:6800}.
+		
+		\vspace{0.3cm}
+		
+		Existe una relación directa entre la dirección MAC y la dirección Link-Local. PC1 no obtiene su Link-Local de forma aleatoria, sino que utiliza el mecanismo de autoconfiguración EUI-64. Este proceso consiste en tomar la dirección MAC de 48 bits, dividirla en dos mitades e insertar los 16 bits reservados \texttt{FF:FE} en el centro. Además, se modifica el séptimo bit del primer byte (el bit Universal/Local) para indicar el ámbito de la dirección. El resultado de 64 bits se combina con el prefijo reservado \texttt{fe80::/10}, generando así la dirección Link-Local completa que vemos en la captura.
+		
+		\vspace{0.3cm}
+		
+		Por último, la dirección Global Unicast proviene del mecanismo SLAAC (Stateless Address Autoconfiguration). PC1 construye esta dirección combinando dos elementos: el prefijo de red (\texttt{2001:db8:a1:0::/64}), que aprende al recibir los mensajes de \textit{Router Advertisement} enviados por R1, y su propio identificador de interfaz. Cabe destacar que PC1 reutiliza el mismo identificador EUI-64 generado a partir de su MAC para la parte de host de la dirección global, lo que explica por qué ambas direcciones IPv6 terminan con los mismos valores hexadecimales.
+		
+		\item \textbf{Find the RS and RA packets. Show only their destination addresses and explain why are these specific addresses used. From the RA packet, get only the: number of hops, router MAC address, MTU and hop prefix.}
+		
+		A partir de la captura de tráfico realizada, se han aislado los mensajes clave para el proceso de autoconfiguración. Los paquetes de solicitud \textbf{Router Solicitation (RS)}, correspondientes a los frames [17], [19] y [20], tienen como destino la dirección multicast \texttt{ff02::2} (\textit{All-Routers}). Esta dirección se utiliza específicamente para interrogar a cualquier router activo en el segmento, ya que el PC, al arrancar, carece de información sobre la topología de la red.
+		
+		En respuesta, el router R1 emite mensajes \textbf{Router Advertisement (RA)}, como se observa en el frame [16] y posteriores. Estos paquetes se envían a la dirección multicast \texttt{ff02::1} (\textit{All-Nodes}), lo que garantiza que todos los dispositivos del enlace reciban la actualización de configuración simultáneamente.
+		
+		\vspace{0.3cm}
+		
+		\noindent \textbf{Parámetros de red extraídos del Router Advertisement}
+		
+		El análisis del paquete RA permite identificar los parámetros de configuración que R1 distribuye a la subred. A nivel de enlace, el router se identifica con la dirección MAC de origen \texttt{ca:01:60:87:00:08}. En la capa de red, establece un límite de saltos (Hop Limit) de \textbf{64} y define una MTU estándar de \textbf{1500 bytes}. Finalmente, mediante \textit{Prefix Information Option}, anuncia el bloque \texttt{2001:db8:a1::/64}, proporcionando así la información necesaria para que los hosts generen sus propias direcciones globales mediante SLAAC.
+	\end{itemize}
+	
+	\newpage
+	% =========================================================================
+	% SCENARIO 3.2
+	% =========================================================================
+	\section*{Scenario 3.2}
+	\addcontentsline{toc}{section}{Scenario 3.2}
+	
+	\begin{itemize}
+		\item \textbf{R1 and R2 IPv6 routing tables. Do NOT copy the command’s output, but use it to fill a table.}
+		
+		% Tabla de Enrutamiento R1
+		\begin{table}[H]
+			\centering
+			\small
+			\begin{tabular}{@{}llll@{}}
+				\toprule
+				\textbf{Cód.} & \textbf{Red Destino} & \textbf{Sig. Salto} & \textbf{Interfaz} \\ \midrule
+				S & \texttt{::/0}              & \texttt{2001:2::2} & -- \\
+				C & \texttt{2001:1::/64}       & \texttt{::}        & FastEthernet0/0 \\
+				L & \texttt{2001:1::1/128}     & \texttt{::}        & FastEthernet0/0 \\
+				C & \texttt{2001:2::/64}       & \texttt{::}        & FastEthernet0/1 \\
+				L & \texttt{2001:2::1/128}     & \texttt{::}        & FastEthernet0/1 \\
+				L & \texttt{FF00::/8}          & \texttt{::}        & Null0 \\ \bottomrule
+			\end{tabular}
+			\caption{Tabla de enrutamiento IPv6 - Router R1}
+			\label{tab:route-r1}
+		\end{table}
+		
+		% Tabla de Enrutamiento R2
+		\begin{table}[H]
+			\centering
+			\small
+			\begin{tabular}{@{}llll@{}}
+				\toprule
+				\textbf{Cód.} & \textbf{Red Destino} & \textbf{Sig. Salto} & \textbf{Interfaz} \\ \midrule
+				S & \texttt{::/0}              & \texttt{2001:2::1} & -- \\
+				C & \texttt{2001:2::/64}       & \texttt{::}        & FastEthernet0/1 \\
+				L & \texttt{2001:2::2/128}     & \texttt{::}        & FastEthernet0/1 \\
+				C & \texttt{2001:3::/64}       & \texttt{::}        & FastEthernet0/0 \\
+				L & \texttt{2001:3::2/128}     & \texttt{::}        & FastEthernet0/0 \\
+				L & \texttt{FF00::/8}          & \texttt{::}        & Null0 \\ \bottomrule
+			\end{tabular}
+			\caption{Tabla de enrutamiento IPv6 - Router R2}
+			\label{tab:route-r2}
+		\end{table}
+		
+		\item \textbf{Write down only the multicast IPv6 addresses of R1 and R2. They are automatically generated. Explain why.}
+		
+		\begin{itemize}
+			\item \textbf{Router R1:}
+			\begin{itemize}
+				\item \texttt{FF02::1} (All-Nodes): Grupo de todos los nodos en el enlace local.
+				\item \texttt{FF02::2} (All-Routers): Grupo de todos los routers. R1 se suscribe al tener habilitado el enrutamiento unicast.
+				\item \texttt{FF02::1:FF00:1} (Solicited-Node): Dirección de nodo solicitado.
+			\end{itemize}
+			
+			\item \textbf{Router R2:}
+			\begin{itemize}
+				\item \texttt{FF02::1} (All-Nodes).
+				\item \texttt{FF02::2} (All-Routers).
+				\item \texttt{FF02::1:FF00:2} (Solicited-Node).
+			\end{itemize}
+		\end{itemize}
+		
+		Las direcciones \textit{Solicited-Node} son críticas para el funcionamiento de descubrimiento de vecinos y reemplazan al protocolo ARP de IPv4. Se generan automáticamente concatenando el prefijo reservado \texttt{FF02::1:FF} con los últimos 24 bits de la dirección unicast (Global o Link-Local) de la interfaz.
+		
+		En el caso de R1, al tener configuradas las direcciones \texttt{2001:1::1} y \texttt{fe80::1}, los últimos 24 bits son \texttt{00:00:01}, resultando en la dirección multicast \texttt{FF02::1:FF00:1}. Esto permite que la resolución de direcciones de nivel 2 se realice mediante mensajes multicast dirigidos específicamente al nodo objetivo, evitando la inundación de tráfico en la red.
+		
+		\item \textbf{Shut down R2, and capture traffic between R1 and R2. Start R2 again and ping PC5 from PC1. Sketch a message-passing diagram showing the interactions between them starting at R2’s boot-up time and ending upon the reception of the ECHO-REPLY ICMP packet. For every packet show only MAC and IP addresses, as well as the ICMPv6 message type. Capture traffic at the PC1 interface and watch the sequence of packets. What packets would you expect to find if we were in an IPv4 scenario? What differences would you highlight when comparing it to the captured traffic?}
+		
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=\textwidth]{C:/Users/hugoc/Downloads/mermaid-diagram-2026-01-04-130759.png}
+			\caption{Diagrama de secuencia del intercambio de mensajes entre R1 y R2.}
+			\label{fig:seq-r1-r2}
+		\end{figure}
+		
+		% --- LEYENDA TÉCNICA ---
+		\begin{table}[H]
+			\centering
+			\footnotesize
+			\label{tab:legend-seq}
+			\begin{tabular}{@{}ll|ll@{}}
+				\toprule
+				\textbf{Sigla} & \textbf{Valor Real (Captura)} & \textbf{Sigla} & \textbf{Valor Real (Captura)} \\ \midrule
+				\textbf{LLA\_R1} & \texttt{fe80::1} & \textbf{GUA\_R1} & \texttt{2001:2::1} \\
+				\textbf{LLA\_R2} & \texttt{fe80::2} & \textbf{GUA\_R2} & \texttt{2001:2::2} \\
+				\textbf{GUA\_PC1} & \texttt{2001:1::a} & \textbf{GUA\_PC5} & \texttt{2001:3::b} \\
+				\textbf{MAC\_R1} & \texttt{ca:01:60:87:00:06} & \textbf{MAC\_R2} & \texttt{ca:02:60:89:00:06} \\
+				\textbf{UNSPEC} & \texttt{::} (No especificada) & \textbf{MCAST\_ALL} & \texttt{ff02::1} \\
+				\textbf{SNM\_Rx} & Solicited-Node Multicast & \textbf{MCAST\_MLD} & \texttt{ff02::16} \\ \bottomrule
+			\end{tabular}
+			\caption{Leyenda de siglas y valores reales asociados al diagrama}
+		\end{table}
+		
+		% --- EXPLICACIÓN DEL ANÁLISIS ---
+		El diagrama ilustra la incorporación de R2 a la red. Inicialmente, R2 valida la unicidad de sus direcciones (Link-Local y Global) mediante el mecanismo DAD, identificable por los mensajes \textit{Neighbor Solicitation} con dirección de origen no especificada (\texttt{::}). Paralelamente, emite informes MLD para gestionar el tráfico multicast.
+		
+		Es relevante destacar el comportamiento durante el ping: el \textit{Echo Request} [14] llega antes de que R2 conozca la dirección física de R1. Esto fuerza una resolución de vecinos intermedia (mensajes [15] y [16]) para obtener la MAC de R1, permitiendo finalmente el envío del \textit{Echo Reply} [17].
+	\end{itemize}
+	
+	% Tabla de paquetes (Resumida y clara)
+	\begin{table}[H]
+		\centering
+		\small
+		\label{tab:traffic-pc1-ipv6}
+		\begin{tabular}{@{}c l l l@{}}
+			\toprule
+			\textbf{No.} & \textbf{Flujo} & \textbf{Tipo ICMPv6} & \textbf{Función} \\ \midrule
+			1 & PC1 $\to$ PC5 & Echo Request & Inicio primer ping \\
+			2 & R1 $\to$ Multicast & Neighbor Solicitation & R1 resuelve la MAC de PC1 (NDP). \\
+			3 & PC1 $\to$ R1 & Neighbor Advertisement & PC1 responde a R1. \\
+			4 & PC5 $\to$ PC1 & Echo Reply & Fin del primer ping. \\ \midrule
+			\textbf{5--12} & PC1 $\leftrightarrow$ PC5 & Echo Req / Reply & Resto de pings. \\ \bottomrule
+		\end{tabular}
+		\caption{Secuencia de paquetes capturada en la interfaz de PC1}
+	\end{table}
+	
+	% Explicación Unificada
+	Si este escenario fuera \textbf{IPv4}, los mensajes de control (2 y 3) serían sustituidos por el protocolo \textbf{ARP}, específicamente mediante un \textit{ARP Request} enviado a difusión o \textbf{broadcast} y su respectivo \textit{Reply}. La diferencia fundamental radica en la eficiencia y arquitectura: IPv6 elimina el uso de la difusión para la resolución de direcciones, empleando en su lugar \textbf{Multicast de Nodo Solicitado} (\texttt{ff02::1:ff00:a}) para no saturar la red, e integra esta funcionalidad directamente en \textbf{ICMPv6} en lugar de depender de un protocolo auxiliar externo.
+	
+	\newpage
+	% =========================================================================
+	% SCENARIO 3.3
+	% =========================================================================
+	\section*{Scenario 3.3}
+	\addcontentsline{toc}{section}{Scenario 3.3}
+	
+	\begin{itemize}
+		\item \textbf{List the commands used to achieve the configuration.}
+		
+		\begin{enumerate}
+			\item \texttt{ipv6 unicast-routing} \\
+			Habilita el enrutamiento IPv6 global en todos los routers.
+			
+			\item \texttt{ipv6 address fe80::X link-local} \\
+			Configura la dirección de enlace local en cada interfaz, donde X es el ID del router (1, 2, 3 o 4).
+			
+			\item \texttt{ipv6 address 2001:db8:B:Y::X/64} \\
+			Configura la dirección unicast global, donde Y es el ID de la subred según el diagrama y X el ID del router.
+			
+			\item \texttt{ipv6 rip RIPX enable} \\
+			Habilita el proceso RIPng en las interfaces internas de R1, R2 y R3.
+			
+			\item \texttt{ipv6 route ::/0 2001:DB8:1:1::4} \\
+			Configura en R1 la ruta estática por defecto hacia el ISP (R4).
+			
+			\item \texttt{ipv6 router rip RIPX} seguido de \texttt{redistribute static} \\
+			Configura R1 para propagar la ruta por defecto dentro del dominio RIPng.
+			
+			\item \texttt{ipv6 route 2001:DB8:B::/48 2001:DB8:1:1::1} \\
+			Configura en R4 una ruta sumarizada de vuelta hacia la red del laboratorio.
+			
+			\item \texttt{ip 2001:db8:B:1::F/64 fe80::1} \\
+			Configura la IP y Gateway en los PCs (ejemplo para PC1).
+		\end{enumerate}
+		
+		\item \textbf{Startup configuration for R1. Include only the RIP sections}
+		
+		\begin{verbatim}
+			interface FastEthernet0/0
+			ipv6 rip RIPX enable
+			!
+			interface FastEthernet0/1
+			ipv6 rip RIPX enable
+			!
+			ipv6 router rip RIPX
+		\end{verbatim}
+		
+		\item \textbf{Routing tables for R2.}
+		
+		\begin{table}[H]
+			\centering
+			\footnotesize
+			\label{tab:route-r2-plain}
+			\begin{tabular}{@{}c l l l@{}}
+				\toprule
+				\textbf{Cód.} & \textbf{Red Destino} & \textbf{Siguiente Salto} & \textbf{Interfaz} \\ \midrule
+				R & ::/0 & FE80::1 & FastEthernet0/1 \\
+				R & 2001:DB8:B:1::/64 & FE80::1 & FastEthernet0/1 \\
+				C & 2001:DB8:B:2::/64 & :: & FastEthernet0/1 \\
+				L & 2001:DB8:B:2::2/128 & :: & FastEthernet0/1 \\
+				C & 2001:DB8:B:3::/64 & :: & FastEthernet0/0 \\
+				L & 2001:DB8:B:3::2/128 & :: & FastEthernet0/0 \\
+				C & 2001:DB8:B:4::/64 & :: & FastEthernet1/0 \\
+				L & 2001:DB8:B:4::2/128 & :: & FastEthernet1/0 \\
+				R & 2001:DB8:B:5::/64 & FE80::3 & FastEthernet1/0 \\
+				L & FF00::/8 & :: & Null0 \\ \bottomrule
+			\end{tabular}
+			\caption{Tabla de enrutamiento R2}
+		\end{table}
+		
+		\item \textbf{IPv6 configuration for PC1.}
+		
+		\begin{table}[H]
+			\centering
+			\label{tab:pc1-config-real-clean}
+			\begin{tabular}{@{}ll@{}}
+				\toprule
+				\textbf{Campo} & \textbf{Valor} \\ \midrule
+				Hostname & PC1[1] \\
+				Link-Local Address & fe80::250:79ff:fe66:6800/64 \\
+				Global Unicast Address & 2001:db8:b:1:2050:79ff:fe66:6800/64 \\
+				Gateway & fe80::1 \\
+				MAC Address & 00:50:79:66:68:00 \\
+				Router Link-Layer (R1) & ca:01:12:2b:00:08 \\
+				MTU & 1500 \\ \bottomrule
+			\end{tabular}
+			\caption{Configuración IPv6 actual de PC1}
+		\end{table}
+	\end{itemize}
+	
+	\newpage
+	% =========================================================================
+	% SCENARIO 4.1
+	% =========================================================================
+	\section*{Scenario 4.1}
+	\addcontentsline{toc}{section}{Scenario 4.1}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1.0\textwidth]{C:/Users/hugoc/Downloads/captura.png}
+		\caption{Topología del Escenario 4.1 con el plan de direccionamiento IPv4 implementado.}
+		\label{fig:mpls-topology}
+	\end{figure}
+	
+	\begin{itemize}
+		\item \textbf{Value and meaning of every MPLS label field for the UDP and TCP involved packets in the ping operations above.}
+		
+		Analizando el tráfico capturado en el enlace entre \textbf{R2} y \textbf{R3}, los valores observados para las operaciones UDP y TCP entre PC1 y PC2 son los siguientes:
+		
+		\paragraph{UDP:}
+		\begin{itemize}
+			\item MPLS Petición ($\to$): \textbf{Label: 21}, Exp: 0, S: 1, TTL: 63
+			\item MPLS Respuesta ($\leftarrow$): \textbf{Label: 22}, Exp: 0, S: 1, TTL: 62
+		\end{itemize}
+		
+		\paragraph{TCP:}
+		\begin{itemize}
+			\item MPLS Petición ($\to$): \textbf{Label: 21}, Exp: 0, S: 1, TTL: 63
+			\item MPLS Respuesta ($\leftarrow$): \textbf{Label: 22}, Exp: 0, S: 1, TTL: 62
+		\end{itemize}
+		
+		\vspace{0.5cm}
+		\noindent \textbf{El significado de los campos es:}
+		
+		\begin{itemize}
+			\item \textbf{Label (20 bits):} Contiene el valor de la etiqueta MPLS. Los routers utilizan este valor para tomar la decisión de conmutación sin necesidad de mirar la cabecera IP.
+			
+			\item \textbf{Exp / Experimental Bits (3 bits):}  Está destinado a objetivos de QoS (Calidad de Servicio) para priorizar tráfico (DiffServ). Un valor de 0 indica "Best Effort" (sin prioridad).
+			
+			\item \textbf{S / Bottom Of Label Stack (1 bit):} Este bit indica si la etiqueta MPLS es la última en la pila. $S=1$ significa que es la última etiqueta (seguida inmediatamente de la cabecera IP); de lo contrario $S=0$ (indica que hay más etiquetas).
+			
+			\item \textbf{TTL (8 bits):} Indica el número de saltos restantes antes de descartar el paquete. Se copia de la cabecera IP original y se decrementa en cada router (LSR) para evitar bucles infinitos en la red MPLS.
+		\end{itemize}
+		
+		\item \textbf{Source and destination IP addresses of the MPLS route.}
+		
+		En los paquetes capturados dentro del túnel MPLS, se usan las siguientes direcciones IP:
+		
+		\begin{itemize}
+			\item \textbf{IP Origen:} 1.0.0.2 (PC1)
+			\item \textbf{IP Destino:} 1.0.5.2 (PC2)
+		\end{itemize}
+		
+		\item \textbf{Ethertype for MPLS.}
+		
+		El análisis de la trama Ethernet a traves de la captura de paquetes en Wireshark nos dice que el valor de \textbf{Ethertype} para MPLS es de \texttt{0x8847}.
+		
+		\item \textbf{For Cisco routers, find in the references the meaning of the values for the EXP fields in the MPLS headers.}
+		
+		El campo EXP consta de 3 bits reservados para calidad de servicio. Su función es mapear las prioridades IP a la capa MPLS.
+		
+		El comportamiento observado en los routers Cisco IOS del escenario es el siguiente:
+		
+		\begin{itemize}
+			\item \textbf{Mecanismo:} Por defecto, Cisco IOS copia los 3 bits más significativos del campo DSCP (o IP Precedence) de la cabecera IP original al campo EXP de la etiqueta MPLS cuando el paquete entra en la red. Esto permite mantener la clase de servicio del paquete IP dentro del túnel MPLS.
+			
+			\item \textbf{Análisis del valor capturado:} En nuestras capturas, el campo EXP tiene el valor \textbf{0} (000). Esto indica un tratamiento \textbf{Best Effort}. Al no haber configurado políticas de QoS específicas ni marcado de paquetes en los routers de borde, el tráfico se trata con la prioridad más baja por defecto, sin garantías de ancho de banda o latencia garantizada.
+		\end{itemize}
+		
+		\item \textbf{Look for the traceroute packets in the capture. Find in the proper reference the ICMP extensions for MPLS. An example may be found here}
+		\begin{itemize}
+			\item \textbf{Get all the MPLS headers that define the route.}
+			\item \textbf{Guess from the captured packets the operation performed on the label stack at every router.}
+			\item \textbf{Find the relationship between the TTL fields in the MPLS header and in the IP header enclosed into the ICMP packet.}
+			\item \textbf{Compare the results with the outcome of the show mpls forwarding-table command. Explain the differences, if any.}
+		\end{itemize}
+		
+		\paragraph{Extensiones ICMP para MPLS}
+		
+		
+		\noindent \textbf{Análisis de la Ruta y Etiquetas MPLS}
+		
+		\noindent Durante el envío de paquetes desde PC1 hacia PC2, se observa que el router \textbf{R1} actúa como punto de entrada al túnel imponiendo la etiqueta \textbf{21} (\textit{PUSH}). Seguidamente, el flujo atraviesa el núcleo de la red donde \textbf{R2} recibe dicha etiqueta y la conmuta por la \textbf{21} (\textit{SWAP}) para alcanzar a \textbf{R3}. A su vez, \textbf{R3} realiza un intercambio (\textit{SWAP}) hacia la etiqueta \textbf{22} y la envía a \textbf{R4}. Finalmente, \textbf{R4} retira la etiqueta (\textit{POP}) para recibir el tráfico IP nativo y entregarlo al destino final.
+		
+		\noindent PC1 $\to$ \textbf{R1} $\xrightarrow{\mathrm{PUSH: 21}}$ \textbf{R2} $\xrightarrow{\mathrm{SWAP: 21}}$ \textbf{R3} $\xrightarrow{\mathrm{SWAP: 22}}$ \textbf{R4} $\xrightarrow{\mathrm{POP}}$ PC2 
+		
+		\vspace{0.4cm}
+		\noindent En cuanto al camino de retorno, los mensajes de error ICMP generados por los routers intermedios no regresan por el mismo camino lógico, sino que utilizan un LSP independiente identificado por la \textbf{etiqueta 22} (verificado en la tabla de R4 y R3) hasta salir de la red MPLS en el origen.
+		
+		\noindent \textbf{Routers} $\xrightarrow{\mathrm{Label: 22}}$ \textbf{R2} $\xrightarrow{\mathrm{POP}}$ \textbf{R1} $\to$ PC1 
+		
+		\vspace{0.4cm}
+		\noindent \textbf{Relación del TTL y Verificación}
+		
+		\noindent El mecanismo de trazado de ruta confirma que el campo TTL del paquete IP original se copia íntegramente a la cabecera MPLS al entrar en el túnel. A medida que el paquete avanza, los routers solo decrementan el TTL de la etiqueta, manteniendo el TTL IP intacto hasta que se genera el error ICMP al llegar a cero. Este comportamiento en el plano de datos concuerda con la tabla de reenvío (\textit{forwarding-table}) verificada en los routers.
+		\subsection*{Comparación de Resultados: Captura vs. Tabla de Reenvío}
+		
+		Para finalizar el análisis, se contrastan los datos obtenidos empíricamente mediante la captura de Wireshark con el comportamiento esperado según la tabla de reenvío (\texttt{show mpls forwarding-table}) de los routers involucrados.
+		
+		Como se observa en el Cuadro \ref{tab:mpls_compare}, existe una coincidencia exacta entre las etiquetas capturadas en las extensiones ICMP y las operaciones lógicas de conmutación de etiquetas (LSR):
+		
+		\begin{table}[H]
+			\centering
+			\begin{tabular}{|c|c|c|c|}
+				\hline
+				\textbf{Router} & \textbf{Operación} & \textbf{Etiqueta en Captura} & \textbf{Lógica Forwarding-Table} \\ \hline
+				\textbf{R1 } & PUSH & Impone Etiqueta \textbf{21} & \textit{Out:} 21 \\ \hline
+				\textbf{R2 } & SWAP & \textbf{21} $\to$ \textbf{21} & \textit{Local:} 21 $\to$ \textit{Out:} 21 \\ \hline
+				\textbf{R3 } & SWAP & \textbf{21} $\to$ \textbf{22} & \textit{Local:} 21 $\to$ \textit{Out:} 22 \\ \hline
+				\textbf{R4 } & POP & \textbf{22} $\to$ \textit{(vacío)} & \textit{Local:} 22 $\to$ \textit{Out:} Pop Label \\ \hline
+			\end{tabular}
+			\caption{Comparación entre el tráfico capturado y la tabla de reenvío MPLS}
+			\label{tab:mpls_compare}
+		\end{table}
+		
+		La captura valida que R2 mantiene la etiqueta 21 (Swap 21$\to$21) y que R3 realiza el cambio hacia la 22, siendo R4 quien ejecuta la retirada final (\textit{Pop Label}), tal y como dictan las tablas de enrutamiento MPLS configuradas en el escenario.
+	\end{itemize}
+	
+	% =========================================================================
+	% SCENARIO 4.2 - LDP (Basado en ldp.txt)
+	% =========================================================================
+	\newpage
+	\section*{Scenario 4.2: LDP}
+	\addcontentsline{toc}{section}{Scenario 4.2}
+	
+	
+	
+	\begin{itemize}
+		
+		\item \textbf{Find the transport protocol, IP address and port used in the neighbour discovery protocol. Why is this type of address used?}
+		
+		El protocolo de descubrimiento de vecinos (LDP Discovery) observado utiliza:
+		\begin{itemize}
+			\item \textbf{Protocolo:} UDP.
+			\item \textbf{Puerto:} 646.
+			\item \textbf{Dirección IP Destino:} \texttt{224.0.0.2} (All Routers on this subnet).
+		\end{itemize}
+		
+		Se utiliza multicast para permitir el descubrimiento automático de vecinos sin necesidad de configurar explícitamente la IP de cada router adyacente. Cualquier router LDP en el segmento escuchará en esta dirección y responderá.
+		
+		\item \textbf{Look for the IPv4 Transport Address TLV parameter in the Hello message. What is its purpose? Does this parameter influence the session initiator?}
+		
+		El parámetro \textit{IPv4 Transport Address} dentro del mensaje Hello comunica qué dirección IP específica desea usar el router para la conexión TCP. En nuestra captura, aunque los Hello se envían desde las IPs físicas, la sesión TCP se establece entre las direcciones de Loopback. Esto indica que el campo Transport Address contenía las IPs de Loopback.
+		
+		\textbf{Influencia en el iniciador:} Sí, es determinante. LDP compara las direcciones de transporte de ambos vecinos. El router con la \textbf{dirección IP más alta} se convierte en el iniciador activo de la conexión TCP.
+		
+		
+		
+		\item \textbf{Explain briefly the meaning of every field in the Common Hello Parameters TLV.}
+		
+		\begin{itemize}
+			\item \textbf{Hold Time:} Temporizador que indica cuánto tiempo debe esperar el vecino antes de considerar la adyacencia caída si no recibe Hellos.
+			\item \textbf{T-bit:} Indica si el Hello es para un vecino directo (0) o para una sesión remota/targeted (1).
+			\item \textbf{R-bit (Request Send):} Si está activo, solicita al receptor que envíe un Hello de vuelta inmediatamente para acelerar el descubrimiento.
+		\end{itemize}
+		
+		\item \textbf{Search for the Session Label Advertisement Discipline parameter in the Common Session Parameters TLV of the Initialization message. Show the proposed value, its effects on the label distribution mechanism, and the possible alternative values, if any.
+		}
+		
+		En los mensajes de inicialización que he obtenido al capturar el tráfico se negocia el modo de distribución:
+		\begin{itemize}
+			\item \textbf{Valor Propuesto:} \textit{Downstream Unsolicited (DU)}.
+			\item \textbf{Efectos:} El router anuncia etiquetas a sus vecinos para todas las rutas que conoce proactivamente, sin esperar a que se las pidan. Esto genera más tráfico de control inicial pero asegura una convergencia más rápida.
+			\item \textbf{Alternativa:} \textit{Downstream On Demand (DoD)}, donde solo se envían etiquetas bajo petición explícita.
+		\end{itemize}
+		
+		\item \textbf{Find the announced IP addresses.}
+		
+		Los routers anuncian todas sus direcciones locales mediante \textit{Address Messages} para que el vecino pueda asociar etiquetas a cualquier interfaz ("Next-Hop"). Según la captura y la topología, se anuncian las siguientes redes:
+		
+		\textbf{R1 (1.1.1.1) anuncia:}
+		\begin{itemize}
+			\item \texttt{1.1.1.1} (Interfaz Loopback 0)
+			\item \texttt{1.0.1.1} (Interfaz FastEthernet 0/0 - Enlace a R2)
+		\end{itemize}
+		
+		\textbf{R2 (2.2.2.2) anuncia:}
+		\begin{itemize}
+			\item \texttt{2.2.2.2} (Interfaz Loopback 0)
+			\item \texttt{1.0.1.2} (Interfaz FastEthernet 1/0 - Enlace a R1)
+			\item \texttt{1.0.2.2} (Interfaz FastEthernet 0/0 - Enlace a R3)
+		\end{itemize}
+		
+		\item \textbf{Build a table with the FEC/Label bindings.}
+		
+		A continuación se presenta la tabla completa de asignación de etiquetas (LDP Bindings) de toda la topología. Esta tabla unificada permite visualizar cómo se construye el camino conmutado por etiquetas (LSP) a través de todos los saltos de la red (R1 $\to$ R2 $\to$ R3 $\to$ R4), basándose en la información extraída de las tablas de reenvío (\texttt{show mpls forwarding-table}) de cada dispositivo.
+		
+		\begin{table}[H]
+			\centering
+			\scriptsize % Reducimos un poco la fuente para que quepa todo bien
+			\begin{tabular}{|l|l|c|l|}
+				\hline
+				\textbf{Router} & \textbf{FEC (Red Destino)} & \textbf{Outgoing Label} & \textbf{Acción / Detalles} \\ \hline
+				
+				% --- R1 ---
+				\multicolumn{4}{|c|}{\textbf{Router R1 }} \\ \hline
+				R1 & 1.0.5.0/24 (Red PC2) & \textbf{21} & \textbf{PUSH:} Impone etiqueta inicial hacia R2. \\ \hline
+				R1 & 2.2.2.2/32 (Loopback R2) & Pop Label & PHP hacia vecino R2. \\ \hline
+				R1 & 3.3.3.3/32 (Loopback R3) & 16 & Etiqueta de tránsito hacia R3. \\ \hline
+				R1 & 4.4.4.4/32 (Loopback R4) & 19 & Etiqueta de tránsito hacia R4. \\ \hline
+				R1 & 5.5.5.5/32 (Loopback R5) & 18 & Etiqueta de tránsito hacia R5. \\ \hline
+				
+				% --- R2 ---
+				\multicolumn{4}{|c|}{\textbf{Router R2 }} \\ \hline
+				R2 & 1.0.5.0/24 (Red PC2) & \textbf{21} & \textbf{SWAP:} Conmuta 21 $\to$ 21 hacia R3. \\ \hline
+				R2 & 1.1.1.1/32 (Loopback R1) & Pop Label & PHP hacia vecino R1. \\ \hline
+				R2 & 3.3.3.3/32 (Loopback R3) & Pop Label & PHP hacia vecino R3. \\ \hline
+				R2 & 4.4.4.4/32 (Loopback R4) & 19 & Mantiene etiqueta 19 hacia R4. \\ \hline
+				R2 & 5.5.5.5/32 (Loopback R5) & 18 & Mantiene etiqueta 18 hacia R5. \\ \hline
+				
+				% --- R3 ---
+				\multicolumn{4}{|c|}{\textbf{Router R3}} \\ \hline
+				R3 & 1.0.5.0/24 (Red PC2) & \textbf{22} & \textbf{SWAP:} Conmuta 21 $\to$ 22 hacia R4. \\ \hline
+				R3 & 2.2.2.2/32 (Loopback R2) & Pop Label & PHP hacia vecino R2. \\ \hline
+				R3 & 4.4.4.4/32 (Loopback R4) & Pop Label & PHP hacia vecino R4. \\ \hline
+				R3 & 5.5.5.5/32 (Loopback R5) & 20 & Etiqueta de tránsito hacia R5. \\ \hline
+				
+				% --- R4 ---
+				\multicolumn{4}{|c|}{\textbf{Router R4}} \\ \hline
+				R4 & 1.0.5.0/24 (Red PC2) & \textbf{Pop Label} & \textbf{POP:} Retira etiqueta 22 hacia PC2 (PHP). \\ \hline
+				R4 & 3.3.3.3/32 (Loopback R3) & Pop Label & PHP hacia vecino R3. \\ \hline
+				R4 & 5.5.5.5/32 (Loopback R5) & Pop Label & PHP hacia vecino R5. \\ \hline
+				
+				% --- R5 ---
+				\multicolumn{4}{|c|}{\textbf{Router R5}} \\ \hline
+				R5 & 1.0.0.0/24 (Red PC1) & 23 & Etiqueta para el camino de retorno. \\ \hline
+				R5 & 4.4.4.4/32 (Loopback R4) & Pop Label & PHP hacia vecino R4. \\ \hline
+			\end{tabular}
+			\caption{Tabla global de asignaciones FEC/Label (Topología Completa)}
+			\label{tab:ldp_bindings_complete}
+		\end{table}
+		
+	\end{itemize}
+	\newpage
+	% =========================================================================
+	% SCENARIO 5.1 - L3VPN
+	% =========================================================================
+	\newpage
+	\section*{Scenario 5.1: Basic Configuration}
+	\addcontentsline{toc}{section}{Scenario 5.1}
+	
+	
+	\textbf{Explain the addressing plan. Discuss whether the provider addresses can be private.}
+	
+	El plan de direccionamiento se ha diseñado teniendo en cuenta la separación lógica entre la red del proveedor y las redes de los clientes, así como la coincidencia de direcciones entre clientes distintos.
+	
+	\begin{itemize}
+		\item \textbf{Clientes (Customer A y B):} Ambos clientes utilizan el mismo espacio de direccionamiento privado para sus sedes, por ejemplo, la red \texttt{192.168.1.0/24} para la Sede 1 y \texttt{192.168.2.0/24} para la Sede 2.
+		\item \textbf{Proveedor (Core MPLS):} Se utiliza un rango de direcciones privadas distinto (ej. \texttt{10.0.0.0/8}) para los enlaces internos y las interfaces Loopback de los routers P y PE.
+	\end{itemize}
+	
+	\textbf{Discusión sobre IPs privadas en el proveedor:}
+	Sí, las direcciones del proveedor pueden ser privadas. La red MPLS del núcleo actúa como una red de tránsito transparente para los clientes. Los routers internos (P) no necesitan ser alcanzables desde Internet ni desde las redes de los clientes. El uso de direccionamiento privado en el núcleo es una práctica de seguridad habitual (Infrastructure Hiding) que impide que la topología interna sea visible o accesible desde el exterior.
+	
+	% -------------------------------------------------------------------------
+	\subsection*{6.1. Core setup}
+	
+	\textbf{According to RFC 4026, which type of element are R4, R5, R6, R7?}
+	
+	Según la terminología definida en la RFC 4026, los routers R4, R5, R6 y R7 actúan como routers \textbf{P (Provider Router)}. Son dispositivos internos de la red del proveedor que no tienen interfaces conectadas directamente a los clientes y cuya función principal es la conmutación de etiquetas (LSR) basada en el protocolo LDP, sin conocimiento de las rutas VPN.
+	
+	\textbf{Show the configuration of any of them. Include only active interface and router sections sections.}
+	
+	A continuación se muestra la configuración representativa de un router P (ej. R4), donde se observa la activación de MPLS y el protocolo IGP (OSPF) para la conectividad interna:
+	
+	\begin{lstlisting}[caption=Configuración del Router P (R4)]
+		hostname R4
+		!
+		interface Loopback0
+		ip address 4.4.4.4 255.255.255.255
+		ip ospf 1 area 0
+		!
+		interface FastEthernet0/0
+		ip address 10.0.4.1 255.255.255.0
+		ip ospf 1 area 0
+		duplex half
+		mpls ip
+		!
+		interface FastEthernet1/1
+		ip address 10.0.1.2 255.255.255.0
+		ip ospf 1 area 0
+		duplex auto
+		speed auto
+		mpls ip
+		!
+		router ospf 1
+		router-id 4.4.4.4
+		log-adjacency-changes
+	\end{lstlisting}
+	
+	% -------------------------------------------------------------------------
+	\subsection*{6.2. Customer sites setup}
+	
+	\textbf{Interface sections of the routers at the customer sites (only the IP addresses of active interfaces). Write down only R8, R10 and R12.}
+	
+	A continuación se muestran las configuraciones de las interfaces activas extraídas de los routers de las sedes del cliente:
+	
+	\begin{itemize}
+		\item \textbf{R8 (Customer A - Site 1):}
+		\begin{verbatim}
+			interface FastEthernet0/0
+			ip address 192.168.1.1 255.255.255.0
+			!
+			interface FastEthernet1/0
+			ip address 192.168.10.2 255.255.255.0
+		\end{verbatim}
+		
+		\item \textbf{R10 (Customer A - Site 2):}
+		\begin{verbatim}
+			interface FastEthernet0/0
+			ip address 192.168.2.1 255.255.255.0
+			!
+			interface FastEthernet1/0
+			ip address 192.168.20.2 255.255.255.0
+		\end{verbatim}
+		
+		\item \textbf{R12 (Customer A - Site 3):}
+		\begin{verbatim}
+			interface FastEthernet0/0
+			ip address 192.168.3.1 255.255.255.0
+			!
+			interface FastEthernet1/0
+			ip address 192.168.30.2 255.255.255.0
+		\end{verbatim}
+	\end{itemize}
+	\textbf{According to RFC 4026, which type of element are R8 to R13?}
+	
+	Según la RFC 4026, los routers R8 a R13 son routers \textbf{CE (Customer Edge)}. Se encuentran en las instalaciones del cliente y se conectan a la red del proveedor a través de un router PE. Estos dispositivos no tienen conocimiento de las etiquetas MPLS ni de las VRFs; operan como routers IP estándar intercambiando rutas IPv4 normales con el proveedor (en este caso, mediante OSPF).
+	
+	% -------------------------------------------------------------------------
+	\subsection*{6.3. MPLS border setup}
+	
+	\textbf{Annotated network diagram containing interfaces, IP addresses and masks, PWE3, tunnels and VRFs.}
+	
+	\begin{figure}[H]
+		\centering
+		% SUSTITUYE 'tu_imagen.png' POR EL NOMBRE DE TU CAPTURA DE GNS3
+		\includegraphics[width=1.0\textwidth]{C:/Users/hugoc/Downloads/cap.png}
+		\caption{Diagrama de la topología L3VPN y plan de direccionamiento}
+		\label{fig:vpn_topology}
+	\end{figure}
+	\begin{figure}[H]
+		\centering
+		% SUSTITUYE 'tu_imagen.png' POR EL NOMBRE DE TU CAPTURA DE GNS3
+		\includegraphics[width=1.0\textwidth]{C:/Users/hugoc/Downloads/IMG_0903.JPG}
+		\caption{Diagrama de la topología con los PWE3, túneles y VRFs}
+		\label{fig:vpn_topology}
+	\end{figure}
+	En la figura 10 podemos observar la topología y el direccionamiento que se ha seguido para este escenario. Para llevarlo a cabo, se establecen los siguientes VRFs, PWE3 y túneles, como se aprecia en la figura 11. En esta ultima figura vemos representados los VRFs de cada cliente con su color correspondiente, los PWE3 con el mismo código de color y también observamos los túneles en color rojo.
+	\textbf{Configuration of R1 (only the interface, router, ip and address-family sections).}
+	
+	\begin{lstlisting}
+		
+		!
+		ip vrf CUST1
+		rd 65000:1
+		route-target export 65000:1
+		route-target import 65000:1
+		!
+		ip vrf CUST2
+		rd 65000:2
+		route-target export 65000:2
+		route-target import 65000:2
+		!
+		interface Loopback0
+		ip address 1.1.1.1 255.255.255.255
+		ip ospf 1 area 0
+		!
+		interface FastEthernet0/0
+		ip vrf forwarding CUST1
+		ip address 192.168.10.1 255.255.255.0
+		duplex half
+		!
+		interface FastEthernet1/0
+		ip address 10.0.1.1 255.255.255.0
+		ip ospf 1 area 0
+		duplex auto
+		speed auto
+		mpls ip
+		!
+		interface FastEthernet1/1
+		ip vrf forwarding CUST2
+		ip address 192.168.10.1 255.255.255.0
+		duplex auto
+		speed auto
+		!
+		router ospf 101 vrf CUST1
+		router-id 1.1.1.101
+		log-adjacency-changes
+		redistribute bgp 65000 subnets
+		network 192.168.10.0 0.0.0.255 area 0
+		!
+		router ospf 102 vrf CUST2
+		router-id 1.1.1.102
+		log-adjacency-changes
+		redistribute bgp 65000 subnets
+		network 192.168.10.0 0.0.0.255 area 0
+		!
+		router ospf 1
+		log-adjacency-changes
+		!
+		router bgp 65000
+		no bgp default ipv4-unicast
+		bgp log-neighbor-changes
+		neighbor 2.2.2.2 remote-as 65000
+		neighbor 2.2.2.2 update-source Loopback0
+		neighbor 3.3.3.3 remote-as 65000
+		neighbor 3.3.3.3 update-source Loopback0
+		!
+		address-family vpnv4
+		neighbor 2.2.2.2 activate
+		neighbor 2.2.2.2 send-community extended
+		neighbor 3.3.3.3 activate
+		neighbor 3.3.3.3 send-community extended
+		exit-address-family
+		!
+		address-family ipv4 vrf CUST2
+		redistribute ospf 102 vrf CUST2 match internal external 1 external 2
+		no synchronization
+		exit-address-family
+		!
+		address-family ipv4 vrf CUST1
+		redistribute ospf 101 vrf CUST1 match internal external 1 external 2
+		no synchronization
+		exit-address-family
+	\end{lstlisting}
+	
+	\textbf{In the router bgp XXX stanza, what does the XXX identify?}
+	
+	El valor \texttt{65000} identifica el \textbf{Número de Sistema Autónomo (ASN)}. Dado que los routers PE y los Route Reflectors (si los hubiera) pertenecen a la misma entidad administrativa (el proveedor de servicios), todos comparten el mismo ASN para establecer sesiones iBGP y propagar las rutas .
+	
+	\textbf{In the ip vrf XXX stanza, what does the XXX identify?}
+	
+	El valor \texttt{XXX} (en este caso \texttt{CUST1} o \texttt{CUST2}) identifica el \textbf{nombre de la VRF} (Virtual Routing and Forwarding instance). Es una etiqueta localmente significativa (case-sensitive) que crea una tabla de enrutamiento virtual aislada. Esto permite asociar interfaces específicas a un cliente concreto, posibilitando que diferentes clientes utilicen el mismo espacio de direccionamiento IP (overlapping IP addresses) sin que haya conflictos de rutas en el router.
+	
+	\textbf{Capture traffic in the link between R6 and R7. Using TCP, ping from PC2 to PC6. Explain how are the customer’s packets encapsulated. Write down how many different MPLS labels are needed to transport the packets above. Are they the same back and forth? Repeat the operation in the link between R6 and R3. Do you see any difference? If so, explain it. Choose one relevant packet at one of the core links and show its content, showing the difference.}
+	
+	De la captura de tráfico realizada en el enlace troncal entre R6 y R7, se observa que los paquetes TCP del cliente viajan encapsulados mediante una estructura de \textbf{doble etiqueta MPLS}:
+	\begin{enumerate}
+		\item \textbf{Outer Label (Túnel):} Etiqueta superior. Se utiliza para el transporte a través del túnel MPLS en el núcleo.
+		\item \textbf{Inner Label (PWE3):} Etiqueta inferior. Se corresponde con el PWE3 para identificar al cliente.
+	\end{enumerate}
+	
+	Se necesitan \textbf{2 etiquetas} en el núcleo.
+	
+	\begin{itemize}
+		\item \textbf{Tráfico de Ida (PC2 $\to$ PC6):}
+		\begin{itemize}
+			\item Tunnel Label: \textbf{16} (Transporte LDP).
+			\item PWE3 Label: \textbf{29} (Identificador VPN).
+		\end{itemize}
+		
+		\item \textbf{Tráfico de Vuelta (PC6 $\to$ PC2):}
+		\begin{itemize}
+			\item Tunnel Label: \textbf{18} (Transporte LDP).
+			\item PWE3 Label: \textbf{29} (Identificador VPN).
+		\end{itemize}
+	\end{itemize}
+	
+	\textbf{¿Son iguales?} No. La etiqueta de Túnel cambia (16 vs 18) porque es local a cada enlace del núcleo. La etiqueta PWE3 (29) es lógica y asignada por los extremos (PE).
+	
+	Al repetir la operación en el enlace entre R6 y R3, se observa una diferencia crítica debido al comportamiento del POP:
+	\begin{itemize}
+		\item La etiqueta de \textbf{Túnel} ha desaparecido (POP del nivel de transporte).
+		\item La etiqueta de \textbf{PWE3} (29) se mantiene.
+	\end{itemize}
+	Esto se debe al mecanismo \textbf{PHP (Penultimate Hop Popping)}. El router R6 retira la etiqueta exterior (Túnel) para liberar de carga al último router, pero mantiene la etiqueta interior (PWE3) para que R3 sepa a qué VRF pertenece el paquete.
+	
+	A continuación se muestra el contenido del paquete en R6-R3, donde solo queda la etiqueta de PWE3:
+	
+	\begin{lstlisting}[caption=Paquete en R6-R3 mostrando PHP (Solo etiqueta PWE3 presente)]
+		Frame 10: 78 bytes on wire...
+		Ethernet II, Src: ca:06:0a:b6:00:1d, Dst: ca:03:0c:87:00:1c
+		MultiProtocol Label Switching Header
+		Label: 29 (PWE3/VPN Label)
+		Exp: 0
+		S: 1 (Bottom of Stack)
+		TTL: 59
+		Internet Protocol Version 4...
+	\end{lstlisting}
+	
+	\textbf{Explain and calculate the number of potentially different MPLS tag values for the whole scenario.}
+	
+	En el escenario completo, se requieren un total de \textbf{30 valores de etiquetas MPLS}. Este cálculo se desglosa en las etiquetas necesarias para los PWE3 y las necesarias para los túneles:
+	
+	\begin{itemize}
+		\item \textbf{Etiquetas de Pseudocables (PWE3) = 12 etiquetas:}
+		Considerando los 2 clientes y la malla completa entre los 3 routers PE (R1, R2, R3). Hay 3 conexiones lógicas bidireccionales.
+		\[ 3 \text{ conexiones} \times 2 \text{ sentidos} \times 2 \text{ clientes} = \textbf{12 etiquetas}. \]
+		
+		\item \textbf{Etiquetas de Túneles = 18 etiquetas:}
+		Existen 3 caminos principales de transporte entre los PEs (R1-R3, R1-R2, R2-R3). En cada sentido de estos caminos, debido al cambio de etiqueta en cada salto (swap) y excluyendo el último por PHP, se consumen 3 etiquetas de transporte diferentes.
+		\[ 3 \text{ caminos} \times 2 \text{ sentidos} \times 3 \text{ etiquetas/sentido} = \textbf{18 etiquetas de Túnel}. \]
+	\end{itemize}
+	
+	\textbf{Reload the scenario and disable the OSPF routing processes at the core routers. Check the connectivity among the different sites. What happens? Explain why.}
+	
+	Al desactivar OSPF en el núcleo, se pierde toda la conectividad entre las sedes de los clientes.
+	La razón es una reacción en cadena: los routers de borde (PE) utilizan sus direcciones IP (Loopbacks) para hablar entre ellos. Al quitar OSPF, los routers pierden la ruta para llegar a esas Loopbacks.
+	\begin{itemize}
+		\item Como no pueden llegar a las Loopbacks, las sesiones BGP se cierran y desaparecen las rutas de los clientes.
+		\item Además, sin rutas OSPF, el protocolo MPLS no puede crear los túneles necesarios para cruzar el núcleo.
+	\end{itemize}
+	
+	\textbf{Show the BGP VPN route information on R1. Repeat the operation on R4 and R7. Explain the differences. There are 7 routers in the provider's MPLS network. How many BGP sessions are there?}
+	
+	
+	La siguiente tabla detalla las rutas VPN presentes en el router R1:
+	
+	\begin{table}[H]
+		\centering
+		% Ajustamos la tabla al ancho del texto para evitar Overfull hbox
+		\resizebox{\textwidth}{!}{
+			\begin{tabular}{|c|c|c|c|c|c|c|}
+				\hline
+				Status & Network & Next Hop & Metric & LocPrf & Weight & Path \\ \hline
+				\multicolumn{7}{|c|}{\textbf{Route Distinguisher: 65000:1 (default for vrf CUST1)}} \\ \hline
+				*> & 192.168.1.0 & 192.168.10.2 & 2 & & 32768 & ? \\
+				*>i & 192.168.2.0 & 2.2.2.2 & 2 & 100 & 0 & ? \\
+				*>i & 192.168.3.0 & 3.3.3.3 & 2 & 100 & 0 & ? \\
+				*> & 192.168.10.0 & 0.0.0.0 & 0 & & 32768 & ? \\
+				*>i & 192.168.20.0 & 2.2.2.2 & 0 & 100 & 0 & ? \\
+				*>i & 192.168.30.0 & 3.3.3.3 & 0 & 100 & 0 & ? \\ \hline
+				\multicolumn{7}{|c|}{\textbf{Route Distinguisher: 65000:2 (default for vrf CUST2)}} \\ \hline
+				*> & 192.168.1.0 & 192.168.10.2 & 2 & & 32768 & ? \\
+				*>i & 192.168.2.0 & 2.2.2.2 & 2 & 100 & 0 & ? \\
+				*>i & 192.168.3.0 & 3.3.3.3 & 2 & 100 & 0 & ? \\
+				*> & 192.168.10.0 & 0.0.0.0 & 0 & & 32768 & ? \\
+				*>i & 192.168.20.0 & 2.2.2.2 & 0 & 100 & 0 & ? \\
+				*>i & 192.168.30.0 & 3.3.3.3 & 0 & 100 & 0 & ? \\ \hline
+			\end{tabular}
+		}
+		\caption{Tabla de rutas BGP VPN en R1}
+	\end{table}
+	
+	
+	
+	Al repetir la operación en R4 y R7, se obtiene el mensaje \texttt{\% BGP not active}. La diferencia de roles se explica a continuación:
+	
+	\begin{table}[H]
+		\centering
+		% Usamos p{} para que el texto haga salto de línea automático y no se salga del margen
+		\begin{tabular}{|c|p{3.5cm}|p{6.5cm}|}
+			\hline
+			\textbf{Router} & \textbf{Rol en la red} & \textbf{Explicación Técnica} \\ \hline
+			\textbf{R1} & \textbf{PE} (Provider Edge) & Participa en MP-BGP. Necesita conocer las rutas VPN de los clientes (CUST1 y CUST2) para encapsular el tráfico hacia los otros PEs. \\ \hline
+			\textbf{R4 / R7} & \textbf{P} (Provider Core) & R4 y R7 forman parte del núcleo. No ejecutan el proceso BGP ni tienen rutas de clientes; solo conmutan etiquetas MPLS de transporte. \\ \hline
+		\end{tabular}
+		\caption{Comparativa de estado BGP entre Router de Borde y de Núcleo}
+	\end{table}
+	
+	\textbf{3. BGP Sessions}
+	
+	Aunque la red del proveedor tiene 7 routers físicos, solo los routers de borde (PE) participan en el enrutamiento BGP.
+	Con 3 PEs (R1, R2, R3) configurados en una malla completa de iBGP, el número de sesiones TCP establecidas es de 3.
+	
+	Las sesiones activas son: \textbf{R1-R2}, \textbf{R2-R3} y \textbf{R1-R3}.
+\end{document}

@@ -1,0 +1,13 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{Scenario 2.1}{2}{}%
+\contentsline {section}{Scenario 2.2}{5}{}%
+\contentsline {section}{Scenario 2.3}{9}{}%
+\contentsline {section}{Scenario 3.1}{15}{}%
+\contentsline {section}{Scenario 3.2}{19}{}%
+\contentsline {section}{Scenario 3.3}{22}{}%
+\contentsline {section}{Scenario 4.1}{24}{}%
+\contentsline {paragraph}{UDP:}{24}{}%
+\contentsline {paragraph}{TCP:}{24}{}%
+\contentsline {paragraph}{Extensiones ICMP para MPLS}{25}{}%
+\contentsline {section}{Scenario 4.2}{27}{}%
+\contentsline {section}{Scenario 5.1}{29}{}%

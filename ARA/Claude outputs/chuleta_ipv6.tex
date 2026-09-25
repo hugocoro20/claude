@@ -1,0 +1,296 @@
+\documentclass[10pt]{extarticle}
+\usepackage[a4paper,left=0.8cm,right=0.8cm,top=0.6cm,bottom=0.75cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+\usepackage{titlesec}
+\usepackage{parskip}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\raggedcolumns
+\setlength{\columnsep}{0.5cm}
+
+\definecolor{headbg}{RGB}{40,40,40}
+
+% -- paleta de acento por seccion --
+\definecolor{c1}{RGB}{0,121,140}   % teoria/cabecera -- teal
+\definecolor{c2}{RGB}{124,82,165}  % direcciones -- morado
+\definecolor{c3}{RGB}{214,123,17}  % tipos unicast -- naranja
+\definecolor{c4}{RGB}{46,139,87}   % multicast -- verde
+\definecolor{c5}{RGB}{196,58,46}   % ICMPv6/ND -- rojo teja
+\definecolor{c6}{RGB}{31,111,161}  % NS-NA / DAD -- azul
+\definecolor{c7}{RGB}{155,89,30}   % MLD -- marron
+\definecolor{c8}{RGB}{124,82,165}  % SLAAC completo -- morado (pag 3)
+
+\newcommand{\head}[3]{%
+\vspace{1pt}\noindent%
+\begin{tikzpicture}[baseline=-0.65ex]
+\node[circle,fill=#2,text=white,inner sep=0pt,minimum size=15pt,font=\bfseries\footnotesize] {#1};
+\end{tikzpicture}\hspace{5pt}{\bfseries\color{#2}\large #3}\\[1pt]
+{\color{#2}\rule{\linewidth}{1.1pt}}\par\vspace{1pt}}
+
+\titleformat{\subsection}{\bfseries\small}{}{0em}{}
+\titlespacing{\subsection}{0pt}{2pt}{1pt}
+
+\setlist{nosep,leftmargin=1.1em,itemsep=0pt,topsep=1pt,partopsep=0pt}
+
+\newtcolorbox{rulebox}[2][]{colback=#2!8,colframe=#2!75!black,boxrule=0.6pt,arc=2pt,
+left=3pt,right=3pt,top=1.5pt,bottom=1.5pt,#1}
+
+\begin{document}
+\pagestyle{empty}
+
+\noindent{\bfseries\color{headbg}\normalsize Chuleta IPv6}\ {\color{c3}\textbf{---}}\ {\small\color{headbg!70} ARA: teoria, direcciones y calculo}\par
+\rule{\linewidth}{1.2pt}
+\vspace{2pt}
+
+\begin{multicols}{2}
+
+\head{1}{c1}{Por que IPv6 y que cambia}
+IPv4 se queda sin direcciones y su cabecera es cara de procesar (long. variable, opciones, suma de comprobacion). IPv6: 128 bits, cabecera \textbf{fija de 40 octetos, 8 campos}.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{2.55cm}p{5.3cm}@{}}
+\rowcolor{c1!15}\textbf{\scriptsize Se elimina} & \textbf{\scriptsize Fragmentacion en routers, opciones IP, suma de comprobacion, long. de cabecera}\\
+\textbf{\scriptsize Se renombra} & TTL$\to$\textbf{num. saltos}; Protocolo$\to$\textbf{sgte. cabecera}; TOS$\to$\textbf{clase de trafico}\\
+\textbf{\scriptsize Nuevo} & \textbf{Etiqueta de flujo}; cabeceras de extension (sustituyen a las opciones)\\
+\end{tabular}
+\end{center}
+{\scriptsize Cabeceras de extension en orden fijo: salto a salto $\to$ destino* $\to$ encaminamiento $\to$ fragmento $\to$ autenticacion $\to$ ESP $\to$ destino $\to$ protocolo encapsulado (TCP/UDP/ICMP...). Se procesan en destino.}
+
+\begin{rulebox}{c1}
+\textbf{\textcolor{c1}{Sin ARP ni broadcast:}} IPv6 no tiene difusion (broadcast); la sustituye \textbf{multicast}. Tampoco hay ARP: la resolucion de direcciones la hace ICMPv6 (ND, ver hoja 2).
+\end{rulebox}
+
+\head{2}{c2}{Formato y calculo de direcciones}
+128 bits en 3 campos de longitud variable:
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{2.5cm}p{2.5cm}p{2.5cm}@{}}
+\rowcolor{c2!15}\textbf{\scriptsize Prefijo (GRP)} & \textbf{\scriptsize ID subred} & \textbf{\scriptsize ID interfaz (64b)}\\
+\end{tabular}
+\end{center}
+
+\textbf{\textcolor{c2}{Identificador de interfaz (EUI-64 modificado):}} a partir de la MAC de 48 bits:
+\begin{enumerate}
+\item Insertar \textbf{FF:FE} en el centro.
+\item Complementar el bit U/L (7\textsuperscript{o} bit, $\oplus$ 0x02) del primer octeto.
+\end{enumerate}
+{\scriptsize Ejemplo: MAC \texttt{00:11:22:33:44:5A} $\to$ inserta \texttt{FFFE}: \texttt{00:11:22:FF:FE:33:44:5A} $\to$ complementa 1\textsuperscript{er} octeto (\texttt{00}$\oplus$\texttt{02}=\texttt{02}): \textbf{\texttt{02:11:22:FF:FE:33:44:5A}} $\to$ ID interfaz \texttt{0211:22FF:FE33:445A}.}
+
+\begin{rulebox}{c2}
+\textbf{\textcolor{c2}{Truco examen:} } una vez tienes el ID de interfaz, la direccion \textbf{local al enlace} es siempre \texttt{FE80::}+ese ID (\texttt{FE80::211:22FF:FE33:445A}), y la \textbf{global} es prefijo\_router + ese mismo ID.
+\end{rulebox}
+
+\head{3}{c3}{Tipos de direccion unicast}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{2.1cm}p{2.3cm}p{2.35cm}@{}}
+\rowcolor{c3!15}\textbf{\scriptsize Tipo} & \textbf{\scriptsize Prefijo} & \textbf{\scriptsize Notas}\\
+\textbf{\scriptsize Global agregable} & \scriptsize 2000::/3 & \scriptsize Encaminable a Internet. GRP + subred + interfaz\\
+\textbf{\scriptsize Local al enlace} & \scriptsize FE80::/10 & \scriptsize \textbf{Obligatoria siempre}. No se encamina. EUI-64\\
+\textbf{\scriptsize Local unica (ULA)} & \scriptsize FC00::/8 o\newline FD00::/8 & \scriptsize Encaminable en area limitada, no a Internet\\
+\textbf{\scriptsize Local ubicacion} & \scriptsize FEC0::/10 & \scriptsize \textbf{Obsoleta} (reemplazada por ULA)\\
+\end{tabular}
+\end{center}
+{\scriptsize Especiales: \texttt{::} = no especificada (todo ceros, p.ej. al pedir IP por DHCP); \texttt{::1} = loopback (autodireccion, como 127.0.0.1). \textbf{Anycast}: mismo espacio que unicast, entrega al mas cercano, no se usa como origen.}
+
+\head{4}{c4}{Multicast}
+FF00::/8, sustituye al broadcast. No hay correspondencia biunivoca con la MAC.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{0.5cm}p{0.85cm}p{0.85cm}p{3.4cm}@{}}
+\rowcolor{c4!15}\scriptsize FF & \scriptsize Flags & \scriptsize Amb. & \scriptsize Grupo (112 bits)\\
+\end{tabular}
+\end{center}
+{\scriptsize Ambito: \texttt{1}=nodo(loopback) \texttt{2}=enlace(no rutable) \texttt{4}=admin \texttt{5}=ubicacion \texttt{8}=organizacion \texttt{E}=global.}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{2.5cm}p{3.2cm}@{}}
+\rowcolor{c4!15}\textbf{\scriptsize Direccion} & \textbf{\scriptsize Significado}\\
+\scriptsize FF02::1 & \scriptsize Todos los nodos del enlace\\
+\scriptsize FF02::2 & \scriptsize Todos los routers del enlace\\
+\scriptsize FF02::1:FFxx:xxxx & \scriptsize Nodo solicitado (usa NS/DAD)\\
+\end{tabular}
+\end{center}
+{\scriptsize \textbf{Mapeo a MAC:} \texttt{33:33} + los 32 bits menos significativos de la IP multicast (se pierden los superiores). Ej: \texttt{FF05::1:3} $\to$ \texttt{33:33:00:01:00:03}.}
+
+\begin{rulebox}{c4}
+\textbf{\textcolor{c4}{Direcciones imprescindibles de una interfaz:}} local al enlace, loopback (\texttt{::1}), su(s) unicast, multicast "todos los nodos" (FF02::1) y las de los grupos a los que pertenezca. Si es router, ademas: multicast "todos los routers" (FF02::2) y sus anycast.
+\end{rulebox}
+
+\head{5}{c5}{ICMPv6: el "todo en uno" de IPv6}
+Incorpora lo que en IPv4 eran protocolos separados: \textbf{IGMP} (${\to}$MLD), \textbf{ARP} (${\to}$ND) y anade movilidad. Cabecera de protocolo \textbf{58}.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.35cm}p{2.3cm}p{2.2cm}@{}}
+\rowcolor{c5!15}\textbf{\scriptsize Tipo} & \textbf{\scriptsize Mensaje} & \textbf{\scriptsize Para que}\\
+\scriptsize 128 / 129 & \scriptsize Echo request/reply & \scriptsize \texttt{ping}\\
+\scriptsize 130 / 131 / 132 & \scriptsize Query / Report / Done & \scriptsize \textbf{MLD}: grupos multicast (hoja 2)\\
+\scriptsize 133 / 134 & \scriptsize Router Solic./Anuncio & \scriptsize \textbf{RS/RA}: SLAAC (hoja 3)\\
+\scriptsize 135 / 136 & \scriptsize Neighbor Solic./Anuncio & \scriptsize \textbf{NS/NA}: resuelve MAC, DAD (hoja 2)\\
+\scriptsize 137 & \scriptsize Redireccion & \scriptsize Indica mejor router del enlace\\
+\end{tabular}
+\end{center}
+{\scriptsize Tambien hay 4 tipos de error (destino inalcanzable, paquete demasiado grande, tiempo excedido, parametro erroneo).}
+
+\begin{rulebox}{c5}
+\textbf{\textcolor{c5}{Anti-spoofing:}} todo mensaje ICMPv6 de ND (128--137) con numero de saltos $<255$ al llegar se descarta $\Rightarrow$ garantiza que viene del mismo enlace, no de fuera.
+\end{rulebox}
+
+\end{multicols}
+
+\newpage
+\noindent{\bfseries\color{headbg}\normalsize Escenarios de examen (I)}\ {\color{c3}\textbf{---}}\ {\small\color{headbg!70} vecino (NS/NA), DAD y MLD por separado}\par
+\vspace{-2pt}
+{\color{headbg}\rule{\linewidth}{1.2pt}}
+\vspace{2pt}
+
+\begin{multicols}{2}
+
+\head{A}{c6}{Vecino (ND): NS/NA}
+El equivalente a ARP en IPv6. A quiere enviar un paquete a B (mismo enlace) y no conoce su MAC. Ejemplo: A=\texttt{00:11:22:33:44:5A}, B=\texttt{00:11:22:33:44:5B} (enlace-local \texttt{FE80::211:22FF:FE33:445B}).
+\begin{center}
+\begin{tikzpicture}[scale=0.85,every node/.style={scale=0.85}]
+\node[fill=c6!15,rounded corners=2pt,inner sep=3pt] (A) at (0,0) {\textbf{A}};
+\node[fill=c6!15,rounded corners=2pt,inner sep=3pt] (B) at (4.2,0) {\textbf{B}};
+\draw[dashed,c6!40] (0,0)--(0,-2);
+\draw[dashed,c6!40] (4.2,0)--(4.2,-2);
+\draw[-{Latex[length=2.5mm]},c6,thick] (0,-0.65)--(4.2,-0.65) node[midway,above,font=\small,color=c6]{NS (135)};
+\draw[-{Latex[length=2.5mm]},c4,thick] (4.2,-1.4)--(0,-1.4) node[midway,above,font=\small,color=c4]{NA (136)};
+\end{tikzpicture}
+\end{center}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.4cm}p{2.35cm}p{2.35cm}p{1.4cm}@{}}
+\rowcolor{c6!15}\scriptsize \# & \scriptsize MAC O$\to$D & \scriptsize IP O$\to$D & \scriptsize Datos\\
+\scriptsize NS & \scriptsize A $\to$ \texttt{33:33:FF:33:44:5B} & \scriptsize FE80::A $\to$\newline FF02::1:FF33:445B & \scriptsize ¿MAC B? + MAC A\\
+\scriptsize NA & \scriptsize B $\to$ A & \scriptsize FE80::B $\to$ FE80::A & \scriptsize MAC B\\
+\end{tabular}
+\end{center}
+{\scriptsize NS va a la \textbf{multicast de nodo solicitado de B} (no directa) porque A aun no sabe la MAC de B; asi solo B (y quien comparta esos ultimos 24 bits) la procesa. La NA \textbf{actualiza la cache de vecinos} (equiv. cache ARP).}
+
+\head{B}{c3}{DAD: mi direccion, ¿esta libre?}
+Antes de \textbf{usar} una direccion nueva, un equipo comprueba que nadie mas la tiene. Usa el mismo formato NS, pero:
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.35cm}p{2.1cm}p{3.05cm}@{}}
+\rowcolor{c3!15}\scriptsize Campo & \scriptsize NS normal & \scriptsize NS de DAD\\
+\scriptsize IP origen & \scriptsize la propia (ya valida) & \scriptsize \texttt{::} (aun no confirmada)\\
+\scriptsize IP destino & \scriptsize mcast del \emph{vecino} & \scriptsize mcast de \textbf{mi propia} direccion tentativa\\
+\scriptsize Pregunta & \scriptsize ¿MAC de otro? & \scriptsize ¿alguien ya tiene \emph{esta} direccion?\\
+\end{tabular}
+\end{center}
+{\scriptsize \textbf{Si nadie responde con NA} $\Rightarrow$ direccion libre, se puede usar. \textbf{Si llega un NA} $\Rightarrow$ direccion duplicada, se descarta.}
+
+\vspace{2pt}
+\head{C}{c7}{MLD: unirse y abandonar un grupo}
+R (router) reenvia trafico multicast solo a quien lo pide. Grupo ejemplo: \texttt{FF3E::1234}. A y B en el mismo enlace, inicialmente nadie recibe ese trafico.
+\begin{center}
+\begin{tikzpicture}[scale=0.8,every node/.style={scale=0.8}]
+\node[fill=c7!15,rounded corners=2pt,inner sep=3pt] (A) at (0,0) {\textbf{A}};
+\node[fill=c7!15,rounded corners=2pt,inner sep=3pt] (R) at (3.6,0) {\textbf{R}};
+\node[fill=c7!15,rounded corners=2pt,inner sep=3pt] (B) at (7.2,0) {\textbf{B}};
+\draw[dashed,c7!40] (0,0)--(0,-5.6);
+\draw[dashed,c7!40] (3.6,0)--(3.6,-5.6);
+\draw[dashed,c7!40] (7.2,0)--(7.2,-5.6);
+\draw[-{Latex[length=2.5mm]},c4,thick] (0,-0.6)--(3.6,-0.6) node[midway,above,font=\small,color=c4]{t1: REPORT(A) = JOIN};
+\draw[dotted,c7,thick] (7.2,-1.35)--(3.6,-1.35) node[midway,above,font=\small,color=c7!70!black]{t2: B no necesita Report};
+\draw[-{Latex[length=2.5mm]},c5,thick] (0,-2.3)--(3.6,-2.3) node[midway,above,font=\small,color=c5]{t3: DONE(A) = LEAVE};
+\draw[-{Latex[length=2.5mm]},c5,thick] (3.6,-3.0)--(7.2,-3.0) node[midway,above,font=\small,color=c5]{Query: ¿alguien mas?};
+\draw[-{Latex[length=2.5mm]},c4,thick] (7.2,-3.7)--(3.6,-3.7) node[midway,above,font=\small,color=c4]{REPORT(B) $\Rightarrow$ sigue};
+\draw[-{Latex[length=2.5mm]},c5,thick] (7.2,-4.7)--(3.6,-4.7) node[midway,above,font=\small,color=c5]{t4: DONE(B) = LEAVE};
+\draw[dotted,c7,thick] (3.6,-5.3)--(7.2,-5.3) node[midway,above,font=\small,color=c7!70!black]{Query: nadie responde $\Rightarrow$ R para};
+\end{tikzpicture}
+\end{center}
+{\scriptsize REPORT (131) = ICMPv6 dirigido al propio grupo (\texttt{FF3E::1234}); DONE (132) = dirigido a \texttt{FF02::2} (todos los routers). Antes de dejar de copiar, R pregunta con \textbf{Address Specific Query (130)} al grupo; si alguien queda, R sigue copiando.}
+
+\vspace{6pt}
+\begin{rulebox}{c2}
+\textbf{\textcolor{c2}{Dos candidatos, un mismo estilo de pregunta:}} el examen suele pedir "diagrama de paso de mensajes" y variar \emph{qué} protagoniza: solo \textbf{NS/NA} (resolver una MAC, precedente \texttt{ex201412}), solo \textbf{MLD} (unirse/abandonar un grupo, precedente \texttt{ex201501}), o la \textbf{cadena completa} DAD+SLAAC+ND+UDP (hoja 3, ya cayo en la 1C de este curso). Repasa las tres.
+\end{rulebox}
+
+\end{multicols}
+
+\newpage
+\noindent{\bfseries\color{headbg}\normalsize Escenarios de examen (II)}\ {\color{c3}\textbf{---}}\ {\small\color{headbg!70} la cadena completa: DAD + SLAAC + ND + UDP}\par
+\vspace{-2pt}
+{\color{headbg}\rule{\linewidth}{1.2pt}}
+\vspace{2pt}
+
+\begin{multicols}{2}
+\head{D}{c8}{El escenario (estilo \texttt{exaara2526-1c} P3)}
+A se enciende y quiere mandar un paquete UDP a C. R es el router con dos interfaces: hacia A (prefijo \texttt{FD00::1::/64}) y hacia B/C (prefijo \texttt{FD00::2::/64}). MACs de 48 bits: \texttt{00:11:22:33:44:5i}, con $i=$ A,B,C,1,2 (una por interfaz).
+\begin{center}
+\begin{tikzpicture}[scale=0.72,every node/.style={scale=0.72}]
+\node[fill=c8!15,rounded corners=2pt,inner sep=3pt] (A) at (0,0) {\textbf{A}};
+\node[fill=c8!15,rounded corners=2pt,inner sep=3pt] (R) at (2.6,0) {\textbf{R}};
+\node[fill=c8!15,rounded corners=2pt,inner sep=3pt] (B) at (5.2,0.7) {\textbf{B}};
+\node[fill=c8!8,rounded corners=2pt,inner sep=3pt] (C) at (5.2,-0.7) {\textbf{C}};
+\draw[c8,thick] (A)--(R) node[midway,above,font=\scriptsize]{FD00::1::/64};
+\draw[c8,thick] (R)--(B);
+\draw[c8,thick] (R)--(C) node[midway,below,font=\scriptsize]{FD00::2::/64};
+\end{tikzpicture}
+\end{center}
+{\scriptsize Objetivo: dibujar todos los mensajes desde que se enciende A hasta que a C le llega el UDP.}
+\end{multicols}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.35cm}p{1.55cm}p{4.1cm}p{7.3cm}p{4.9cm}@{}}
+\rowcolor{c8!15}\textbf{\scriptsize \#} & \textbf{\scriptsize Mensaje} & \textbf{\scriptsize MAC O $\to$ D} & \textbf{\scriptsize IP O $\to$ D} & \textbf{\scriptsize Datos}\\
+\scriptsize 1 & \scriptsize\textbf{ DAD} (NS 135) & \scriptsize\texttt{A $\to$ 33:33:FF:33:44:5A} & \scriptsize\texttt{:: $\to$ FF02::1:FF33:445A} & \scriptsize Target=\texttt{FE80::211:22FF:FE33:445A} (mi propia dir. tentativa)\\
+\scriptsize 2 & \scriptsize\textbf{ RS} (133) & \scriptsize\texttt{A $\to$ 33:33:00:00:00:02} & \scriptsize\texttt{FE80::211:22FF:FE33:445A $\to$ FF02::2} & \scriptsize Opcion SLLA = MAC de A\\
+\scriptsize 3 & \scriptsize\textbf{ RA} (134) & \scriptsize\texttt{R1 $\to$ A} & \scriptsize\texttt{FE80::211:22FF:FE33:4451 $\to$ FE80::211:22FF:FE33:445A} & \scriptsize Prefijo \texttt{FD00::1::/64}, flags autoconf., MTU, MAC de R1\\
+\scriptsize 4 & \scriptsize\textbf{ UDP} (a R, 1\textsuperscript{er} salto) & \scriptsize\texttt{A $\to$ R1} & \scriptsize\texttt{FD00::1:211:22FF:FE33:445A $\to$ FD00::2:211:22FF:FE33:445C} & \scriptsize UDP (payload)\\
+\scriptsize 5 & \scriptsize\textbf{ NS} (135, R busca a C) & \scriptsize\texttt{R2 $\to$ 33:33:FF:33:44:5C} & \scriptsize\texttt{FD00::2:211:22FF:FE33:4452 $\to$ FF02::1:FF33:445C} & \scriptsize Target=\texttt{FD00::2:...445C}, opcion SLLA = MAC de R2\\
+\scriptsize 6 & \scriptsize\textbf{ NA} (136, C responde) & \scriptsize\texttt{C $\to$ R2} & \scriptsize\texttt{FD00::2:211:22FF:FE33:445C $\to$ FD00::2:211:22FF:FE33:4452} & \scriptsize MAC de C\\
+\scriptsize 7 & \scriptsize\textbf{ UDP} (entrega final) & \scriptsize\texttt{R2 $\to$ C} & \scriptsize\texttt{FD00::1:211:22FF:FE33:445A $\to$ FD00::2:211:22FF:FE33:445C} & \scriptsize UDP (payload, igual que en \#4)\\
+\end{tabular}
+\end{center}
+
+\begin{multicols}{2}
+
+{\scriptsize \textbf{Fijate:} la IP origen/destino \textbf{no cambia} entre \#4 y \#7 (extremo a extremo); solo cambian las \textbf{MAC} en cada salto. El mensaje 4 no necesita NS porque \textbf{la RA ya le dio a A la MAC de R} (ventaja de SLAAC: ahorra un ciclo de resolucion).}
+
+\begin{rulebox}{c8}
+\textbf{\textcolor{c8}{Metodo paso a paso:}}
+\begin{enumerate}
+\item El que se enciende hace \textbf{DAD} sobre su enlace-local (NS a \texttt{::}, mcast de su propia dir. tentativa).
+\item Si nadie responde, valida esa direccion y lanza \textbf{RS} (a \texttt{FF02::2}) para pedir el prefijo.
+\item El router contesta con \textbf{RA} (unicast): trae prefijo + su propia MAC $\Rightarrow$ el emisor ya tiene MAC del router, \textbf{sin ARP extra}.
+\item El emisor forma su direccion global/ULA = prefijo + su EUI-64, y manda el paquete real \textbf{a nivel MAC hacia el router} (IP destino = el equipo final).
+\item Cada router que no conozca ya la MAC del \textbf{siguiente salto} hace su propio \textbf{NS/NA} antes de reenviar.
+\item Al reenviar, la \textbf{IP no cambia} pero la \textbf{MAC si} (origen=MAC del router saliente, destino=MAC del siguiente salto o del destino final).
+\end{enumerate}
+\end{rulebox}
+
+\begin{rulebox}{c3}
+\textbf{\textcolor{c3}{Si en vez de la cadena completa piden solo un trozo:}} usa la hoja 2 -- mismo NS/NA (secc. A) o mismo DAD (secc. B), solo que aqui van encadenados con SLAAC de por medio.
+\end{rulebox}
+
+\vspace{4pt}
+\begin{rulebox}{c6}
+\textbf{\textcolor{c6}{Errores tipicos a evitar:}}
+\begin{itemize}
+\item Poner la IP de origen del DAD como la propia direccion en vez de \texttt{::} (aun no esta confirmada).
+\item Olvidar que la IP \textbf{no cambia} salto a salto, solo la MAC (fallo mas comun al reenviar por un router).
+\item Confundir el destino del NS: va a la \textbf{multicast de nodo solicitado} del objetivo, nunca directo a su unicast (todavia no se sabe su MAC).
+\item Que B se enciende: si el ejercicio lo pide, B repite \textbf{los mismos pasos 1--3} que A (DAD+RS/RA) de forma independiente, con su propia MAC.
+\end{itemize}
+\end{rulebox}
+
+\end{multicols}
+\end{document}
