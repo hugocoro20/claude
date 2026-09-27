@@ -1,0 +1,88 @@
+\documentclass[9pt]{article}
+\usepackage[a4paper,margin=1.2cm]{geometry}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\definecolor{hdrbg}{RGB}{235,235,245}
+\definecolor{verified}{RGB}{225,245,225}
+\definecolor{inferred}{RGB}{255,243,224}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\pagestyle{empty}
+
+\begin{document}
+\begin{center}
+{\Large\textbf{Qué pasa cuando una trama entra en un puente}}\\[2pt]
+{\normalsize ARA -- Matriz 802.3 / 802.1Q / 802.1ad / 802.1ah}\\[2pt]
+{\small Chuleta a partir de las conclusiones de un compañero de clase, comprobadas contra \texttt{ARA-OCR.pdf} y \texttt{Teoria\_VPN.pdf} -- 27/9/2026}
+\end{center}
+\vspace{4pt}
+
+Filas = tipo de trama que \textbf{llega} al puente (por el AC de entrada). Columnas = tipo de puente que la \textbf{recibe}.
+
+\vspace{2pt}
+\colorbox{verified}{\strut\ \textbf{Verde}: confirmado literalmente en los apuntes\ }\hfill
+\colorbox{inferred}{\strut\ \textbf{Naranja}: deducción lógica correcta, no es frase literal\ }
+
+\vspace{4pt}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{hdrbg}
+\textbf{Trama $\downarrow$ / Puente $\rightarrow$} & \textbf{802.1d (no VLAN)} & \textbf{802.1Q} & \textbf{802.1ad (QinQ)} & \textbf{802.1ah (PBB)} \\
+\hline
+
+\textbf{802.3} (sin etiquetar) &
+\cellcolor{verified} Se conmuta transparentemente: solo mira la MAC. &
+\cellcolor{verified} Se añade una etiqueta VLAN según el puerto de acceso (PVID) y se conmuta.\newline\emph{(o se rechaza, si el puerto no admite tramas sin etiquetar)} &
+\cellcolor{verified} Se añade una S-TAG del operador (Ethertype 0x88a8) y se conmuta. &
+\cellcolor{verified} La trama 802.3 completa se encapsula entera dentro de otra trama 802.3 (MAC-in-MAC): direcciones nuevas DA-P/SA-P + B-TAG + I-TAG. \\
+\hline
+
+\textbf{802.1Q} (C-TAG del cliente, 0x8100) &
+\cellcolor{verified} La etiqueta se trata como parte de la carga (payload): conmuta solo por MAC, \textbf{sin mirar} la VLAN. &
+\cellcolor{verified} Conmuta según la etiqueta VLAN (C-TAG). &
+\cellcolor{verified} Se apila una S-TAG por encima (QinQ): C-TAG del cliente + S-TAG del operador, y conmuta por la S-TAG. &
+\cellcolor{verified} El puente encapsula la trama entera (con su C-TAG incluida) dentro de otra 802.3 nueva. \\
+\hline
+
+\textbf{802.1ad} (S-TAG 0x88a8 + C-TAG) &
+\cellcolor{verified} Igual que 802.1Q$\to$802.1d: se trata como payload opaco, conmuta solo por MAC. &
+\cellcolor{inferred} El puente no reconoce el Ethertype de la S-TAG (espera 0x8100, no 0x88a8) $\Rightarrow$ no la identifica como VLAN válida y \textbf{descarta} la trama.\footnote{Esta celda es la única con \emph{menor} certeza documental directa: el libro no dedica una frase explícita a este caso. Pero es coherente con dos hechos que sí están confirmados: (1) el 802.1ad exige justamente un Ethertype distinto (0x88a8) para \emph{no} colisionar con el 0x8100 del cliente (\texttt{ARA-OCR.pdf} pág. 128); y (2) el propio libro dice que un puerto 802.1Q puede simplemente \emph{rechazar} tramas que no reconoce (pág. 7). Si en el examen no estás seguro, puedes razonar la alternativa (tratarla como payload opaco y conmutar por MAC) y decir explícitamente cuál te parece más consistente con el enunciado.} &
+\cellcolor{verified} Conmuta según la S-TAG. &
+\cellcolor{verified} El puente encapsula la trama entera (S-TAG + C-TAG incluidas) dentro de otra trama 802.3 nueva: MAC-in-MAC. \\
+\hline
+
+\textbf{802.1ah} (dorsal: B-TAG 0x88a8 + I-TAG 0x88e7) &
+\cellcolor{inferred} Si la trama no supera el tamaño máximo de trama Ethernet, se conmuta por MAC como cualquier 802.3 (los tags extra son ``carga'' para un puente que no los interpreta). Si lo supera, se descarta por tamaño.\footnote{No es una frase literal del libro sino una consecuencia directa de que el 802.1ah añade $\sim$10 bytes extra de cabecera (B-TAG + I-TAG) a una trama que ya puede venir con sus propias etiquetas: un puente 802.1d simple no sabe de jumbo frames.} &
+\cellcolor{inferred} No reconoce el Ethertype de la B-TAG (0x88a8 en la posición que él espera 0x8100 de una VLAN normal) $\Rightarrow$ mismo razonamiento que 802.1ad$\to$802.1Q: lo más probable es descarte, o conmutación por MAC si el puerto lo permite. &
+\cellcolor{verified} \textbf{Clave:} el B-TAG usa el \emph{mismo formato y Ethertype (0x88a8)} que la S-TAG de 802.1ad (\texttt{ARA-OCR.pdf} pág. 144). Por eso el puente 802.1ad \textbf{sí reconoce} ese Ethertype y conmuta usando el B-TAG como si fuera una S-TAG. &
+\cellcolor{verified} Conmuta según la B-TAG (direcciones + B-VID). El I-TAG (con el I-SID, identificador de servicio) solo se \textbf{lee en los puentes frontera} (borde de la dorsal), no en los puentes del núcleo. \\
+\hline
+\end{tabularx}
+
+\vspace{0.4cm}
+\section*{Las 3 ideas que explican toda la tabla}
+\begin{enumerate}[leftmargin=1.4cm]
+\item \textbf{Un puente que no reconoce una etiqueta la trata como parte de los datos} y sigue conmutando solo por dirección MAC (nunca falla por ``no entender'' el contenido, salvo que la trama sea demasiado grande o el puerto esté configurado para rechazar lo no reconocido).
+\item \textbf{Cada tecnología usa un Ethertype propio} para que un puente sepa si la etiqueta que ve es ``suya'': 802.1Q usa \texttt{0x8100}, 802.1ad usa \texttt{0x88a8} para su S-TAG (a propósito, para no chocar con el 0x8100 del cliente), y 802.1ah reutiliza \texttt{0x88a8} para su B-TAG (por eso un puente 802.1ad puede leer -- sin saberlo -- el B-TAG de una trama 802.1ah) y añade \texttt{0x88e7} para el I-TAG.
+\item \textbf{802.1ah no apila, encapsula}: no añade una etiqueta más encima como QinQ, sino que mete la trama \textbf{entera} (con MAC y etiquetas del cliente incluidas) dentro de una trama nueva con MAC de dorsal. Por eso ``802.1ah'' = MAC-in-MAC (MinM).
+\end{enumerate}
+
+\section*{Fuentes}
+\texttt{ARA-OCR.pdf}: pág. 7 (802.1Q), pág. 128 (802.1ad / QinQ, formato de trama y Ethertype), pág. 144 (802.1ah / PBB, formato de trama, Ethertypes B-TAG/I-TAG). \texttt{Teoria\_VPN.pdf} \S6 (802.1ad) y \S10 (802.1ah).
+
+\end{document}
