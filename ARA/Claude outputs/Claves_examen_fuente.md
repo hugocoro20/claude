@@ -15,7 +15,7 @@ Documento fuente para NotebookLM. Resume todo lo practicado en las sesiones de r
 
 **Patrón:** siempre un **diagrama de mensajes IPv6** (unos 2 puntos), siempre una **VPN grande con apartados** (4 o 5 puntos, casi siempre con **trama del AC** y **direcciones IPv6**) y **2 o 3 preguntas cortas de teoría**. Los vectores de camino de BGP llevan más de dos años sin caer.
 
-En la revisión de junio, el profesor comentó que el diagrama IPv6 podría **terminar en algo de multicast (MLD)** en lugar de en un paquete UDP, y llevar **un puente en lugar de un router**. Un audio de septiembre confirmó que volvieron a caer MEF, SLAAC, la matriz de puentes y una VPN donde el enunciado obligaba a usar VPWS.
+En la revisión de junio, el profesor comentó que el diagrama IPv6 podría **terminar en algo de multicast (MLD)** en lugar de en un paquete UDP, y llevar **un puente en lugar de un router**. En un audio de septiembre, el compañero dijo que, por lo que el profesor dejó caer en la revisión, cree que mañana pueden volver a caer MEF, SLAAC, la matriz de puentes y una VPN donde el enunciado obligue a usar VPWS. Es una predicción, no un examen ya hecho. Lo único que de verdad se ha repetido es el diagrama SLAAC (enero y junio).
 
 ---
 

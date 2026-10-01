@@ -5,7 +5,7 @@ geometry: margin=1.8cm
 fontsize: 10pt
 ---
 
-Preguntas de 2025-2c, 2025-26 1c y lo que contó tu compañero de junio/septiembre, más las que más se repiten en exámenes anteriores. **Página = número impreso al pie del libro** (en el PDF es +3).
+Preguntas de 2025-2c, 2025-26 1c lo que cayó en junio según tu compañero (y lo que él cree que puede volver a caer), más las que más se repiten en exámenes anteriores. **Página = número impreso al pie del libro** (en el PDF es +3).
 
 # 1. MPLS: protección local frente a restauración extremo a extremo (pág. 116-118)
 
