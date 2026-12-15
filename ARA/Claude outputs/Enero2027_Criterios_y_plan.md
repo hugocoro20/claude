@@ -34,6 +34,9 @@ En octubre **no hubo teoría corta**: la sustituyó el ejercicio de BGP. Pero el
   - Después el RA (tipo 134) a `ff02::1` con el prefijo; los equipos montan su ULA/global y hacen DAD.
   - Por qué: primero pregunta qué grupos multicast interesan en cada enlace; después anuncia el prefijo.
   - No confundir con el caso en que arranca un **equipo**: DAD link-local → RS → RA → DAD ULA/global.
+  - **Contrastado con las RFC:** RFC 2710 sec. 4 (*"On startup, a router SHOULD send [Startup Query Count] General Queries… on all attached links"*, a `FF02::1` con dirección multicast 0); RFC 4861 sec. 6.2.4 (hasta 3 RA no solicitados al activarse). La RFC no fija el orden entre los dos: **GQ → RA es el criterio del profesor**.
+  - RFC 4861 sec. 6.2.6: la respuesta a un RS puede ir en unicast solo si el RS no salió de `::`; *"the usual case is to multicast the response to the all-nodes group"*. Con RS desde `::`, el RA va a `FF02::1` (como en clase).
+  - Matices de la norma que el profesor no dibuja: el router también hace DAD de sus direcciones (RFC 4862) y los equipos se apuntan al nodo solicitado (Report) antes del DAD.
 
 ### VPN
 - **"Si es L3VPN, el CE tiene que ser un router; la VLAN no se transporta."** Para este profesor no hay discusión: **L3VPN ⇒ CE router**. La VLAN muere en el CE.
