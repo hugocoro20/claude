@@ -29,6 +29,11 @@ En octubre **no hubo teoría corta**: la sustituyó el ejercicio de BGP. Pero el
 - **El router no cambia la IP origen.** En el flujo multicast pusiste la del router; es **la del equipo que emite**. Al cruzar un router solo cambian las MAC.
 - **Notación: sin ceros a la izquierda.** `2001:db8::211:22ff:fe33:440b`, nunca `2001:0db8:…`.
 - **Si el que arranca es el router**: antes de nada manda una **General Query** (MLD, a `FF02::1`) y **después el RA**.
+  - General Query: link-local del router → `ff02::1` (MAC `33:33:00:00:00:01`), ICMPv6 tipo 130, dirección multicast `::`. Por cada interfaz.
+  - Los equipos que escuchan algún grupo contestan con un Report (tipo 131) al propio grupo, desde su link-local.
+  - Después el RA (tipo 134) a `ff02::1` con el prefijo; los equipos montan su ULA/global y hacen DAD.
+  - Por qué: primero pregunta qué grupos multicast interesan en cada enlace; después anuncia el prefijo.
+  - No confundir con el caso en que arranca un **equipo**: DAD link-local → RS → RA → DAD ULA/global.
 
 ### VPN
 - **"Si es L3VPN, el CE tiene que ser un router; la VLAN no se transporta."** Para este profesor no hay discusión: **L3VPN ⇒ CE router**. La VLAN muere en el CE.
