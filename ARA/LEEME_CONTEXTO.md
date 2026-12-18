@@ -54,13 +54,21 @@ No hubo teoría corta, pero el profesor deja caer preguntas de teoría en clase 
 4. **BGP**: escenario 2.3 de prácticas (13 sesiones; 8 si los clientes son IPv6).
 5. **Teoría**: por qué LDP usa la loopback, por qué eBGP no, por qué TCP y no UDP, fiabilidad en RIP, ventajas de direcciones privadas con MPLS, GMPLS.
 
+## Nuevo material de clase (16-17 dic): ver sección 3.5 del documento de criterios
+
+- El profesor dijo **"ya os he dicho todas las preguntas del examen"**. **Confirmar la fecha** (en un audio se oye "8" y "18 de enero").
+- **La VPN de octubre resuelta por el profesor** (`Apuntes_amigo_dic2026/VPN_L3VPN_resuelto_en_clase.pdf`): router de salida + CE por sede, agregador con una etiqueta por sede (= AC), VRF1/VRF2 por PE, recuento de etiquetas y túneles, **"lo voy a preguntar: el formato de trama que entra por esa boca"**, y la misma red con VPLS (VSI en malla por horizonte dividido, 1 AC por comunicación CE–PE, etiqueta delimitadora puesta por la operadora).
+- **7 preguntas de teoría** que hizo en clase: descubrimiento de vecinos en MPLS y BGP, función de coste intra/interdominio (pág. 36), protocolos lentos (pág. 150), **OAM 802.3ah y comprobación de continuidad** (págs. 151-153: tramas periódicas, pérdida a los 5 s), y núcleo con ingeniería de tráfico (MPLS, PBB-TE). **La OAM no estaba en el plan inicial: hay que repasarla.**
+- **Práctica 5** (`foto9_escenario_practica5.jpg`): "¿qué formato de trama va entre dos PE?" y capturar tráfico en los enlaces, "porque lo voy a preguntar".
+- **EUI-64:** en clase usó MAC que empiezan por `0c` → `0e`. El bit U/L se invierte; no es siempre `00` → `02`.
+
 ## Plan y dónde lo dejamos
 
 | Fechas | Bloque |
 |---|---|
 | 14-20 dic | IPv6 |
 | 21-27 dic | VPN (siempre con trama dibujada y direccionamiento) |
-| 28 dic-3 ene | BGP + teoría de clase |
+| 28 dic-3 ene | BGP + teoría de clase (incluida la **OAM 802.3ah** y los protocolos lentos) |
 | 4-7 ene | Simulacros cronometrados |
 
 **Estado a 18/12:** ha repasado la teoría de IPv6 (tipos de dirección, multicast, anycast, EUI-64, MLD con General Query y Query específica) y ha hecho el **flujo de mensajes** del SLAAC de clase (las 8 tramas en orden). **Siguiente paso:** rehacer ese ejercicio escribiendo **todos los campos de cada trama** (MAC, IP, protocolo, contenido) y corregirlo trama a trama; después las variantes (switch, router que arranca, multicast con MLD y apagado repentino). Fallos que tuvo practicando: agrupar mal el prefijo ULA (y ponerlo /64 en lugar de /48) y olvidar el `00` → `02` del EUI-64.

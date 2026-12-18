@@ -74,6 +74,8 @@ Ejemplo: `fe80:0000:0000:0000:0211:22ff:fe33:445a` -> **`fe80::211:22ff:fe33:445
 
 Con las MAC del examen (`00:11:22:33:44:5i`) siempre sale **`211:22ff:fe33:445i`**: solo cambia la última cifra.
 
+**Ojo:** el paso 3 **invierte** un bit, no siempre convierte `00` en `02`. En clase el profesor usó MAC que empiezan por `0c`: `0c:00:00:00:00:a1` → `0e:00:00:ff:fe:00:00:a1` → `e00:ff:fe00:a1`. Regla: si el primer byte es par en su segundo bit (0, 1, 4, 5, 8, 9, c, d en la segunda cifra), se le **suma 2**; si no (2, 3, 6, 7, a, b, e, f), se le **resta 2**.
+
 ## 2.3 La dirección link-local
 
 **Para qué sirve:** es la dirección que el equipo tiene **desde el primer segundo**, sin depender de nadie. Con ella habla con sus vecinos del mismo cable para configurarse. Es **obligatoria** y **nunca cruza routers**.

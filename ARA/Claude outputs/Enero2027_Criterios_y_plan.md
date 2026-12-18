@@ -121,6 +121,65 @@ AS A (R1, R2), B (R3, R4), C (R6, R7, R8), D (R5, R9), E (R10).
 | ¿Dónde van OSPF e IS-IS? | OSPF sobre IP; IS-IS directamente sobre la capa de enlace | 102 |
 | Valle libre, Pakistán (preguntas de enero de 2026) | Ver `Repaso_teoria_final.pdf` | 55-56 |
 
+### 3.5 Nuevo material de clase (16-17 de diciembre)
+
+Archivos en `ARA/Apuntes_amigo_dic2026/`: `VPN_L3VPN_resuelto_en_clase.pdf`, `Preguntas_teoria_y_IPv6_clase.pdf`, `foto9_escenario_practica5.jpg` y los audios con su transcripción (`transcripcion_audios_16-17dic.txt`).
+
+**Lo que dijo el profesor (audios):**
+- *"Ya os he dicho todas las preguntas del examen."* Ha repasado en clase preguntas de exámenes anteriores.
+- Avisó de que los repetidores que no van a clase suspenden. **Ojo con la fecha:** en el audio se oye "8 de enero" y "18 de enero"; **confirmar la fecha oficial del examen.**
+- En la práctica 5 preguntó a los alumnos cómo se configuraban los atributos de OSPF y no supieron responder. Insiste en **capturar tráfico en los enlaces de la práctica 5 (Wireshark), "porque lo voy a preguntar en el examen"**.
+
+**Práctica 5 (foto 9):** tres PE con VRF en triángulo, cada uno con un CE y un equipo, acceso por VLAN. Pregunta: **"¿Qué formato de trama va por ahí?"**, señalando el **enlace entre dos PE**. Respuesta esperada: `[Ethernet: MAC PE → MAC PE vecino] [etiqueta de túnel MPLS] [etiqueta VPN] [IPv6: origen y destino de los equipos] [datos] [CRC]`. Por el **acceso** (CE–PE) va en cambio `[Ethernet] [802.1Q con la VLAN] [IPv6] [datos] [CRC]`.
+
+#### La VPN de octubre, resuelta por el profesor (`VPN_L3VPN_resuelto_en_clase.pdf`)
+
+Enunciado: 3 ciudades, 2 empresas (E1 = E2) con 2 sedes por ciudad, 1 subred IPv6 por sede, y los PE con una sola boca libre.
+
+- **Por cada subred pone un router de salida y luego un CE: 1 CE por sede.**
+- Los 4 CE de una ciudad van a un **puente agregador** delante del PE. Cada CE tiene **su etiqueta** (q1, q2, q3, q4): las etiquetas identifican **el AC**.
+- *"¿Puedo poner en empresas distintas la misma etiqueta (q1 y q2)?"* **No**: al llegar al PE se mezclarían.
+- En cada PE, **VRF1** (E1) y **VRF2** (E2).
+- *"Dos clientes de VPN pueden poner las mismas direcciones IP"* (los separan las VRF).
+- Recuento que hizo: **el P tiene 6 etiquetas de túnel** (3 PE × 2 sentidos); 6 caminos entre VRF; **3 túneles** (o 4, "comprobar"); **12 etiquetas** (2 × 6).
+- **"Lo voy a preguntar: el formato de trama que entra por esa boca."** Trama dibujada: `P (preámbulo) | DA | SA | etiqueta 802.1Q (la del AC) | IP origen | IP destino | TCP | CRC`.
+- Variante: dos routers conectados a un puente y a la VRF *"se podría hacer, pero si etiquetas en el PE, las tramas que van de router a router no las pillas: conceptualmente incorrecto, aunque se podría hacer"*.
+- Subredes: anotó **14** en E2 y **15** en E1, localmente únicas, con un *"¿por qué?"* pendiente. Al pasar a VPLS: **"¿Cuántas subredes IP tiene E1? 7"**. Hay que poder justificar el número en cada diseño (LAN de cada sede + enlaces router–CE + enlaces CE–PE según el caso).
+- *"Hemos utilizado 3 routers (VRF) por empresa. Al menos 1 P habría que poner."*
+
+**La misma con VPLS ("¿por qué no VPWS y VPLS? Vamos a hacerlo"):**
+- Routers de cada sede con subinterfaces etiquetadas (`.q100` para una empresa, `.q200` para la otra) hacia un puente → PE con **VSI1 y VSI2**.
+- **"Los VSI tienen que estar en malla total, ya que aplican el horizonte dividido."**
+- **"¿Cuántos AC hay? 1 por comunicación CE–PE."**
+- **"¿Etiqueta delimitadora o no? Sí, la pone la operadora."**
+- **"Las etiquetas aquí no son dominio de difusión, son AC."**
+- Rechaza un diseño en el que el tráfico entre sedes de la misma ciudad pasa **sin etiquetar** por el puente.
+
+**Solución solo con IEEE** (página 3): puentes 802.1d en las sedes, 802.1Q que separan las empresas con `.q100`/`.q200` y un 802.1d central.
+
+#### Preguntas de teoría que hizo en clase (`Preguntas_teoria_y_IPv6_clase.pdf`)
+
+| # | Pregunta | Respuesta (apuntes + libro) |
+|---|---|---|
+| 1 | En MPLS, ¿cómo se resuelve el descubrimiento de vecinos? | LDP envía **HOLA a una dirección multicast** (UDP 646, `224.0.0.2`) a los vecinos directos; a los no directos, HOLA unicast (pág. 102) |
+| 2 | ¿Y en BGP? | Los vecinos **se configuran a mano** (`neighbor …`, como en las prácticas). Si están directamente conectados se usa la IP del enlace; si están lejos, la loopback |
+| 3 | Diferencias que pides al protocolo intradominio y al interdominio | **Pág. 36, "Función de coste":** intradominio → una única métrica y un coste por ruta que se minimiza. Interdominio → **varias métricas** a lo largo de la ruta, **no puede existir un coste directo**; se sustituye por una **función compleja** que combina características de la ruta en una **preferencia** (políticas) |
+| 4 | ¿Por qué queremos que un protocolo sea lento? | **Pág. 150, "Protocolos lentos":** son los que tienen pocas necesidades de latencia y tasa; **pueden implementarse en software, lo que facilita su actualización**. Restricciones: ≤10 tramas/s, ≤10 protocolos lentos, tramas ≤128 octetos, **nunca atraviesan conmutadores** y **nunca van etiquetadas con VLAN** |
+| 5 | ¿Cómo da soporte la 802.3ah a la comprobación de continuidad? | **Págs. 151-153:** la OAM de 802.3ah es un **protocolo lento** (subtipo 3, Ethertype `0x8809`, destino `01:80:c2:00:00:02`). Los extremos del enlace intercambian **periódicamente tramas OAM de información** (sin esperar respuesta) |
+| 6 | ¿Cómo me doy cuenta de que se ha perdido la continuidad? | Porque **dejan de llegar las tramas OAM**: **5 s sin recibir tramas** = pérdida de conectividad (pág. 153) |
+| 7 | Alternativas de un operador para un núcleo de transporte con ingeniería de tráfico | **MPLS** (LSP con encaminamiento explícito, RSVP-TE: cada LSR pone sus etiquetas) y la alternativa IEEE **802.1Qay (PBB-TE)**, puentes de dorsal con ingeniería de tráfico (pág. 143) |
+
+#### Ejercicio de IPv6 hecho en clase (misma hoja)
+
+- Red: un router R, dos switches, equipos A1, B1 (en el primer switch) y A2, B2 (en el segundo). Las MAC empiezan por `0c:00:00`. **SLAAC.**
+- Direcciones: A en `fc12:3456:7890:10::/64` y B en `…:20::/64`; A1 = `fc12:3456:7890:10:e00:ff:fe00:a1/64`.
+- **¡Ojo con el EUI-64!** MAC `0c:00:00:00:00:a1` → `0e:00:00:ff:fe:00:00:a1`. El bit U/L se **invierte** (`0c` → `0e`); no es siempre `00` → `02`. Regla general: **sumar 2 al primer byte si el bit está a 0, restarlo si está a 1**.
+- **A1 → B1, "¿qué pasa por todos los latiguillos?":**
+  - **No hay descubrimiento de router** (ya se hizo SLAAC y A1 conoce la MAC del router). A1 lo manda al router **con una etiqueta** (A y B están en VLAN distintas sobre el mismo switch).
+  - El router hace **descubrimiento de vecinos**: NS a la multicast de nodo solicitado de B1 (`ff02::1:ff00:b1`, MAC `33:33:ff:00:00:b1`).
+  - B1 responde: IP origen B1, IP destino R, MAC origen B1, MAC destino R.
+  - El paquete: IP origen A1, IP destino B1, MAC origen A1, MAC destino R (y después del router a B1).
+
 ---
 
 ## 4. Plan hasta el 8 de enero
