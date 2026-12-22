@@ -1,6 +1,6 @@
 # Contexto para continuar la preparación de ARA (léelo primero)
 
-Este archivo resume todo lo necesario para que otro asistente siga ayudando a Hugo a preparar el examen sin repetir trabajo. Rama: `claude/sharp-ride-otmunt`. Actualizado el 18/12/2026.
+Este archivo resume todo lo necesario para que otro asistente siga ayudando a Hugo a preparar el examen sin repetir trabajo. Rama: `claude/sharp-ride-otmunt`. Actualizado el 22/12/2026.
 
 ## Quién y qué
 
@@ -71,4 +71,4 @@ No hubo teoría corta, pero el profesor deja caer preguntas de teoría en clase 
 | 28 dic-3 ene | BGP + teoría de clase (incluida la **OAM 802.3ah** y los protocolos lentos) |
 | 4-7 ene | Simulacros cronometrados |
 
-**Estado a 18/12:** ha repasado la teoría de IPv6 (tipos de dirección, multicast, anycast, EUI-64, MLD con General Query y Query específica) y ha hecho el **flujo de mensajes** del SLAAC de clase (las 8 tramas en orden). **Siguiente paso:** rehacer ese ejercicio escribiendo **todos los campos de cada trama** (MAC, IP, protocolo, contenido) y corregirlo trama a trama; después las variantes (switch, router que arranca, multicast con MLD y apagado repentino). Fallos que tuvo practicando: agrupar mal el prefijo ULA (y ponerlo /64 en lugar de /48) y olvidar el `00` → `02` del EUI-64.
+**Estado a 22/12:** IPv6 repasado con ejercicios de examen corregidos trama a trama: SLAAC con ULA (1ª conv. 25-26), MLD (2ª conv. 24-25) y el de octubre 2026 (router apagado: GQ → Report → RA → DAD → flujo → apagado brusco). Todo resuelto en `Claude outputs/IPv6_ejercicios_resueltos.md`; los enunciados originales, en `Claude outputs/Ejercicios_IPv6_examenes.pdf`. **Criterio del profesor (libro pág. 86-87):** solo hace Report el primero que se une; el segundo se une en silencio y, si nunca informó, se va sin Done. Dudas que tuvo: por qué la RS sale de `::` (link-local tentativa), que el DAD sale siempre de `::`, que el router no cambia la IP origen, y la MAC de `ff3e::1` (= la de `ff02::1`). **Siguiente paso: BGP** (repaso del libro y ejercicios de examen con vectores). Pendientes opcionales de IPv6: Ene 2015 (se va primero el que hizo Report), Dic 2014 (ND sin ARP) y asignación de direcciones.
