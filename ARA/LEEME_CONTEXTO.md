@@ -72,3 +72,5 @@ No hubo teoría corta, pero el profesor deja caer preguntas de teoría en clase 
 | 4-7 ene | Simulacros cronometrados y repaso de fallos |
 
 **Estado a 26/12:** IPv6 repasado con ejercicios (ver `Claude outputs/IPv6_ejercicios_resueltos.md`). BGP: libro leído y hechos con ayuda **Ene 2015** y **Jun 2014** completos; **Dic 2018** empezado (12 sesiones: 8 eBGP + 4 iBGP; faltan los vectores de los routers 3, 4 y 5 y la parte IPv6). ASN propuestos: C1=100 (80.0.0.0/16), C2=200 (90.0.0.0/16), E1=1 (81.1.0.0/16), E2=2 (82.2.0.0/16), E3=3 (83.3.0.0/16). Fallos que tuvo en BGP: añadir el propio AS en iBGP, aplicar una preferencia a todos los prefijos y no solo al afectado, poner MED/LOCAL_PREF donde nadie lo pide. **VPN sin empezar: es lo siguiente y lo que más vale.** Criterio MLD del profesor (libro pág. 86-87): el segundo que se une no hace Report ni Done.
+
+- **26/12:** creado `Claude outputs/Repaso_IPv6_y_BGP.pdf` (teoría de IPv6 y BGP con método y test). Después toca terminar el BGP de dic 2018: vectores de los routers 3, 4 y 5, y la parte de IPv6.
