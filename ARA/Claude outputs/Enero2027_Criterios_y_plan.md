@@ -184,9 +184,9 @@ Enunciado: 3 ciudades, 2 empresas (E1 = E2) con 2 sedes por ciudad, 1 subred IPv
 
 ## 4. Plan hasta el 8 de enero
 
-| Semana | Bloque | Qué hacer |
-|---|---|---|
-| **10-16 dic** | **IPv6** | Rehacer el SLAAC de clase sin mirar, con notación compacta y todos los campos. Variante del switch. Router que arranca (General Query → RA). MLD con router y apagado repentino. Asignar ULA explicando los 40 bits |
-| **17-23 dic** | **VPN** | El ejercicio "cae seguro" en L2VPN (VPWS con 802.1ad delimitadora) y el de octubre en L3VPN (CE router + 802.1Q). **Dibujar siempre la trama** con valores. **Hacer siempre el direccionamiento** |
-| **24-30 dic** (Navidad, ritmo suave) | **BGP + teoría de clase** | Escenario 2.3, ex201501/ex201412, ex201812: sesiones y vectores hasta que salgan rápido. Repasar la tabla de la sección 3.4 |
-| **31 dic-7 ene** | **Simulacros** | 2 o 3 exámenes completos cronometrados (MEF + IPv6 + BGP + VPN). Revisar los fallos de la sección 2 antes de cada uno |
+| Fechas | Bloque |
+|---|---|
+| 26-27 dic | Cerrar BGP: Dic 2018 (IPv4 e IPv6) y Jun 2019 |
+| 28 dic-1 ene | **VPN** (la mitad del examen): L3VPN de octubre, L2VPN "cae seguro", trama dibujada y direccionamiento |
+| 2-3 ene | Teoría de clase (LDP, OAM 802.3ah, protocolos lentos, valle libre, Pakistán) y un cálculo MEF de repaso |
+| 4-7 ene | Simulacros cronometrados y repaso de fallos |

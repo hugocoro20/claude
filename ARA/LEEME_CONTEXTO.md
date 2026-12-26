@@ -1,6 +1,6 @@
 # Contexto para continuar la preparación de ARA (léelo primero)
 
-Este archivo resume todo lo necesario para que otro asistente siga ayudando a Hugo a preparar el examen sin repetir trabajo. Rama: `claude/sharp-ride-otmunt`. Actualizado el 22/12/2026.
+Este archivo resume todo lo necesario para que otro asistente siga ayudando a Hugo a preparar el examen sin repetir trabajo. Rama: `claude/sharp-ride-otmunt`. Actualizado el 26/12/2026.
 
 ## Quién y qué
 
@@ -66,9 +66,9 @@ No hubo teoría corta, pero el profesor deja caer preguntas de teoría en clase 
 
 | Fechas | Bloque |
 |---|---|
-| 14-20 dic | IPv6 |
-| 21-27 dic | VPN (siempre con trama dibujada y direccionamiento) |
-| 28 dic-3 ene | BGP + teoría de clase (incluida la **OAM 802.3ah** y los protocolos lentos) |
-| 4-7 ene | Simulacros cronometrados |
+| 26-27 dic | Cerrar BGP: Dic 2018 (IPv4 e IPv6) y Jun 2019 |
+| 28 dic-1 ene | **VPN** (la mitad del examen): L3VPN de octubre, L2VPN "cae seguro", trama dibujada y direccionamiento |
+| 2-3 ene | Teoría de clase (LDP, OAM 802.3ah, protocolos lentos, valle libre, Pakistán) y un cálculo MEF de repaso |
+| 4-7 ene | Simulacros cronometrados y repaso de fallos |
 
-**Estado a 22/12:** IPv6 repasado con ejercicios de examen corregidos trama a trama: SLAAC con ULA (1ª conv. 25-26), MLD (2ª conv. 24-25) y el de octubre 2026 (router apagado: GQ → Report → RA → DAD → flujo → apagado brusco). Todo resuelto en `Claude outputs/IPv6_ejercicios_resueltos.md`; los enunciados originales, en `Claude outputs/Ejercicios_IPv6_examenes.pdf`. **Criterio del profesor (libro pág. 86-87):** solo hace Report el primero que se une; el segundo se une en silencio y, si nunca informó, se va sin Done. Dudas que tuvo: por qué la RS sale de `::` (link-local tentativa), que el DAD sale siempre de `::`, que el router no cambia la IP origen, y la MAC de `ff3e::1` (= la de `ff02::1`). **Siguiente paso: BGP** (repaso del libro y ejercicios de examen con vectores). Pendientes opcionales de IPv6: Ene 2015 (se va primero el que hizo Report), Dic 2014 (ND sin ARP) y asignación de direcciones.
+**Estado a 26/12:** IPv6 repasado con ejercicios (ver `Claude outputs/IPv6_ejercicios_resueltos.md`). BGP: libro leído y hechos con ayuda **Ene 2015** y **Jun 2014** completos; **Dic 2018** empezado (12 sesiones: 8 eBGP + 4 iBGP; faltan los vectores de los routers 3, 4 y 5 y la parte IPv6). ASN propuestos: C1=100 (80.0.0.0/16), C2=200 (90.0.0.0/16), E1=1 (81.1.0.0/16), E2=2 (82.2.0.0/16), E3=3 (83.3.0.0/16). Fallos que tuvo en BGP: añadir el propio AS en iBGP, aplicar una preferencia a todos los prefijos y no solo al afectado, poner MED/LOCAL_PREF donde nadie lo pide. **VPN sin empezar: es lo siguiente y lo que más vale.** Criterio MLD del profesor (libro pág. 86-87): el segundo que se une no hace Report ni Done.
