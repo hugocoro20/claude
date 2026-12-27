@@ -75,3 +75,4 @@ No hubo teoría corta, pero el profesor deja caer preguntas de teoría en clase 
 
 - **26/12:** creado `Claude outputs/Repaso_IPv6_y_BGP.pdf` (teoría de IPv6 y BGP con método y test). Después toca terminar el BGP de dic 2018: vectores de los routers 3, 4 y 5, y la parte de IPv6.
 - **27/12:** Dic 2018 a) hecho (vectores de 3, 4 y 5), b) direccionamiento IPv6 a medias y c) explicado (4 sesiones: 5-7, 4-6, 6-7 y 4-5; 6 con malla en C1). El profesor hizo hincapié en el **escenario 5 de prácticas** (L3VPN, `memoria.pdf`, págs. impresas 29-36): R1, R2 y R3 son PE; R4 a R7 son P; R8 a R13 son CE; 2 clientes con 3 sedes. Usarlo como ejemplo base para empezar VPN el lunes 28.
+- **27/12 (noche):** creado `Claude outputs/Repaso_VPN.pdf` (teoría, tramas, los dos ejemplos de clase, direccionamiento y test). El lunes se empieza leyéndolo y haciendo el ejercicio de octubre.
