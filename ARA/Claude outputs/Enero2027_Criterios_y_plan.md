@@ -54,10 +54,12 @@ En octubre **no hubo teoría corta**: la sustituyó el ejercicio de BGP. Pero el
 
 > Hay 2 empresas con sedes en distintas ciudades C1, C2, C3. El PE solamente tiene 1 boca libre.
 > E1: 1 sede en cada ciudad, con VLAN 100 → 1 subred IPv6 y VLAN 200 → 1 subred IPv6.
-> E2: 2 sedes en C1 y 1 en C2 y en C3 ("1 subred IPv6"; se entiende que una por sede, porque cada una lleva su router en el dibujo).
+> E2: 2 sedes en C1 y 1 en C2 y en C3 ("1 subred IPv6"; ambiguo: una por sede o una para todas; en enero de 2026 decía "cada sede de E2 contiene una subred").
 > Suponiendo que la compañía operadora solo da servicio **L2VPN**, se pide: diseñar la red virtual indicando los equipos, cómo se implementará el AC, y asignar el direccionamiento que sea necesario.
 
-**Solución de clase:**
+> **Aclaración de Hugo (29/12):** el **enunciado es tal cual el del profesor**, pero el **dibujo es un intento del compañero** y no vale como solución. Las anotaciones de al lado, sin confirmar si son del profesor o suyas. No usar esta "solución" como criterio.
+
+**Lo anotado en la foto:**
 - *"Dado que es L2VPN, se puede usar VPLS o VPWS. Vamos a escoger **VPWS**"*, *"porque solo me hace falta mirar la boca por la que entra"*.
 - *"En este ejercicio **hay que explicar**. El dibujo no te puntúa."*
 - En cada sede de E1: VLAN 100/200 → **802.1Q** → **CE puente** → PE. En el dibujo el CE es **802.1d en C1 y C3** (el AC es la boca, no hace falta etiqueta) y **802.1ad en C2** (dos AC en la misma boca, separados por etiqueta de servicio). E2 tiene **routers** (sus sedes son subredes IPv6).
