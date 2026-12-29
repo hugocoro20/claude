@@ -136,7 +136,7 @@ Archivos en `ARA/Apuntes_amigo_dic2026/`: `VPN_L3VPN_resuelto_en_clase.pdf`, `Pr
 
 Enunciado: 3 ciudades, 2 empresas (E1 = E2) con 2 sedes por ciudad, 1 subred IPv6 por sede, y los PE con una sola boca libre.
 
-> **Ojo: esa es la versión simplificada de clase.** El enunciado real de octubre (reconstruido con lo que Hugo grabó al salir del examen y con su dibujo) tenía **2 VLAN por sede (100 y 200)**, conectadas a un **conmutador 802.1Q**. Las empresas eran idénticas y las sedes también. Pedía **L3VPN basada en PE** y había un solo puerto de PE libre por ciudad. Apartados: solución (2,5), trama y delimitación del AC (1-1,5), direccionamiento IPv6 (1-1,5). El texto literal no se conserva.
+> **Ojo: esa es la versión simplificada de clase.** El enunciado real de octubre (reconstruido con lo que Hugo grabó al salir del examen y con su dibujo) tenía **2 VLAN por sede (100 y 200)**, conectadas a un **conmutador 802.1Q**. Las empresas eran idénticas y las sedes también. Pedía **L3VPN basada en PE** y había un solo puerto de PE libre por ciudad. Apartados: solución (2,5), trama CE–PE con **cómo se identifica el tráfico y cuántos valores puede tomar ese campo** (1-1,5; confirmado por Hugo), direccionamiento IPv6 (1-1,5). El texto literal no se conserva.
 
 - **Por cada subred pone un router de salida y luego un CE: 1 CE por sede.**
 - Los 4 CE de una ciudad van a un **puente agregador** delante del PE. Cada CE tiene **su etiqueta** (q1, q2, q3, q4): las etiquetas identifican **el AC**.
