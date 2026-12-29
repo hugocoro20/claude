@@ -12,6 +12,7 @@ Este archivo resume todo lo necesario para que otro asistente siga ayudando a Hu
 
 - En **español**, respuestas concisas y claras.
 - **Explicar como un profesor**, un concepto cada vez, con el porqué y un ejemplo; después **una pregunta corta** para comprobar que lo ha entendido. No volcar listas sin explicar.
+- En las tramas, escribir **"MAC destino" y "MAC origen"**, nunca DA/SA: se lía con las siglas.
 - Prefiere **hacer ejercicios y que se los corrijan** trama a trama, sin darle la solución antes. Cuando dice "dámelo", se le da directamente.
 - **Verificar todo con el libro** (citar página) y, si hay duda, con las RFC.
 - Le sirven los **podcasts de NotebookLM** para el coche: se le dan una guía `.md` y un prompt para pegar en "Personalizar".
